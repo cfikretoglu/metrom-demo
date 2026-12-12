@@ -169,7 +169,7 @@
     if (!name) { box.style.cssText = ''; document.body.className = 'is-landing'; return; }
     var s = SCREENS[name], sc, ph = s.h;
     if (s.phone && isPhoneDevice()) {
-      sc = vw / s.w; ph = Math.max(vh / sc, s.h);
+      sc = vw / s.w; ph = Math.max(vh / sc, 520);
       document.body.className = 'is-phone';
     } else if (s.phone) {
       sc = Math.min(1, (vh - 32) / s.h);
@@ -197,15 +197,25 @@
     layout(name);
     window.scrollTo(0, 0);
   }
+  /* Naviqasiya: hər keçid tarixçəyə yazılır, "Geri" və "Bağla" əvvəlki ekrana qaytarır */
+  function depth() { return (history.state && history.state.mdepth) || 0; }
+  function go(hash) {
+    history.pushState({ mdepth: depth() + 1 }, '', hash ? '#' + hash : location.pathname + location.search);
+    show();
+  }
+  history.replaceState({ mdepth: 0 }, '', location.href);
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
     var href = a.getAttribute('href');
+    var label = a.getAttribute('aria-label');
     var m = href && href.match(/^(?:\.\/|\/)?([A-Za-z0-9_\-]+)\.dc\.html$/);
-    if (m) { e.preventDefault(); location.hash = m[1]; }
-    else if (href === '#') { e.preventDefault(); history.pushState(null, '', location.pathname); show(); }
+    if ((label === 'Geri' || label === 'Bağla') && depth() > 0) { e.preventDefault(); history.back(); return; }
+    if (m) { e.preventDefault(); go(ALIAS[m[1]] === '' ? '' : m[1]); }
+    else if (href === '#') { e.preventDefault(); go(''); }
   });
-  window.addEventListener('hashchange', show);
+  window.addEventListener('popstate', show);
+  window.addEventListener('hashchange', function () { if (!history.state) history.replaceState({ mdepth: 0 }, '', location.href); show(); });
   window.addEventListener('resize', function () { layout(current()); });
   show();
 })();

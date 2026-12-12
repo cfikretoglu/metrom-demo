@@ -17,7 +17,9 @@ input, textarea, button { font-family: Inter, system-ui, sans-serif; }
 #box { position: relative; overflow: hidden; }
 #box > .inner { transform-origin: top left; }
 body.is-phone { background: #F4F5F7; }
-body.is-phone #box { overflow: visible; }
+body.is-phone #box { overflow: hidden; }
+body.is-phone #box > .inner > div:first-child { overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch; }
+body.is-phone #box > .inner > div:first-child > nav { position: sticky; bottom: 0; z-index: 5; }
 body.is-phone-desk { background: #2B3140; }
 body.is-phone-desk #stage { display: flex; justify-content: center; align-items: flex-start; padding: 16px 0; box-sizing: border-box; }
 body.is-phone-desk #box { border-radius: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
