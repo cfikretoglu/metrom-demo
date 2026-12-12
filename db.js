@@ -29,7 +29,10 @@
       onboarding: null,
       imported: false,
       shifts: { taken: [] },
-      screens: {}
+      screens: {},
+      session: null,  /* rol ilə giriş: rolun id-si; null = təqdimat rejimi (hamısı açıq) */
+      access: null,   /* HR-ın dəyişdiyi icazələr; null = standart */
+      audit: []       /* giriş, çıxış və bloklanan cəhdlər */
     };
   }
 
@@ -93,6 +96,49 @@
     data.notifs.unshift({ owner: owner, title: title, text: text, link: link || 'Muraciet_Tarixce.dc.html', time: hhmm(), read: false });
   }
 
+  /* ---------- rollar və bölmələr (nümunə) ---------- */
+  var SECTIONS = [
+    { id: 'ih', entry: 'Main', entryPhone: 'IH_Telefon', label: 'İdarə Heyəti paneli', screens: ['Main', 'Emeliyyat_Merkezi', 'IH_Telefon', 'IH_Hadiseler', 'IH_AI', 'IH_Ayarlar'] },
+    { id: 'hr', entry: 'Admin_Muracietler', label: 'HR və admin paneli', screens: ['Admin_Muracietler', 'Admin_Forma', 'HR_Vakansiya', 'Admin_Elan', 'Admin_Qaydalar', 'Admin_Moderasiya', 'Admin_Idxal'] },
+    { id: 'reis', entry: 'Reis_Tesdiq', label: 'Rəis təsdiqləri', screens: ['Reis_Tesdiq'] },
+    { id: 'surucu', entry: 'Surucu', label: 'Sürücü kabineti', screens: ['Surucu', 'Tibbi_Yoxlama', 'Surucu_Pozuntu', 'Surucu_Maas', 'Surucu_Etiraz', 'Kiosk'] },
+    { id: 'isci', entry: 'Ana_Isci', label: 'Əməkdaş kabineti', screens: ['Giris', 'Ana_Isci', 'Menyu', 'Bildirisler', 'AI_Komekci', 'Isci_Xeberdarliq', 'Profil', 'Ayarlar_Mexfilik',
+      'Mez_Qaliq', 'Mez_Sorgu', 'Muraciet_Tarixce', 'Muracietler', 'Arayis', 'KSETEMM',
+      'Isci_Maas', 'Senedler', 'Vezife_Tarixce', 'Gedis_Karti', 'Tibbi_Sigorta', 'Yemekxana', 'Qiymetlendirme', 'Telimler'] },
+    { id: 'stansiya', entry: 'Novbe', label: 'Növbə və stansiya', screens: ['Novbe', 'Bos_Novbeler', 'Stansiya_Brifinq', 'Stansiya_Jurnal', 'Stansiya_Nasazliq', 'Sernisin_Yardim', 'Yol_Icaze'] },
+    { id: 'komm', entry: 'Xeberler', label: 'Xəbərlər, chat və komanda', screens: ['Xeberler', 'Sosial_Post', 'Sosial_Yeni', 'Chat_Siyahi', 'Chat_Yazisma', 'Elaqe', 'Profil_Rehber',
+      'Sesin_Var', 'Tesekkur', 'Dogum_Gunu', 'Dogum_Gunu_Men', 'Yeni_Uzv'] },
+    { id: 'karyera', entry: 'Isci_Karyera', label: 'Karyera və vakansiyalar', screens: ['Isci_Vakansiya', 'Isci_Karyera'] },
+    { id: 'yeni', entry: 'Onboarding', label: 'Yeni işçi bələdçisi', screens: ['Onboarding'] }
+  ];
+  /* Parol hamı üçün eynidir, çünki nümunədir. Real sistemdə hər işçiyə ayrıca birdəfəlik parol verilir. */
+  var ROLES = [
+    { id: 'ih', tabel: '100001', name: '[Ad Soyad]', title: 'İdarə Heyətinin sədri', short: 'İdarə Heyəti', home: 'Main', homePhone: 'IH_Telefon', grants: ['ih'] },
+    { id: 'hr', tabel: '20515', name: 'Aytən Quliyeva', title: 'HR mütəxəssisi', short: 'HR', home: 'Admin_Muracietler', grants: ['hr'] },
+    { id: 'reis', tabel: '30120', name: 'Səbinə Kərimova', title: 'Bölmə rəisi · "Nizami" stansiyası', short: 'Bölmə rəisi', home: 'Reis_Tesdiq', grants: ['reis'] },
+    { id: 'isci', tabel: '30418', name: 'Leyla Hüseynova', title: 'Stansiya növbətçisi', short: 'Əməkdaş', home: 'Ana_Isci', grants: ['isci', 'stansiya', 'komm', 'karyera'] },
+    { id: 'surucu', tabel: '50273', name: 'Elvin Qasımov', title: 'Avtobus sürücüsü · Park №3', short: 'Sürücü', home: 'Surucu', grants: ['surucu'] },
+    { id: 'yeni', tabel: '30577', name: 'Kamran Vəliyev', title: 'Yeni işçi · ilk həftə', short: 'Yeni işçi', home: 'Onboarding', grants: ['yeni', 'komm'] }
+  ];
+  var PASS = '1234';
+  var LOCKED = { hr: { hr: 1 } }; /* HR öz panelini özündən bağlaya bilməz */
+  function roleById(id) { for (var i = 0; i < ROLES.length; i++) if (ROLES[i].id === id) return ROLES[i]; return null; }
+  function sectionOf(screen) { for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].screens.indexOf(screen) >= 0) return SECTIONS[i]; return null; }
+  function matrix() {
+    var m = {};
+    ROLES.forEach(function (r) { m[r.id] = {}; SECTIONS.forEach(function (s) { m[r.id][s.id] = r.grants.indexOf(s.id) >= 0; }); });
+    var a = data.access || {};
+    for (var r in a) for (var x in a[r]) if (m[r] && x in m[r]) m[r][x] = !!a[r][x];
+    for (var lr in LOCKED) for (var ls in LOCKED[lr]) m[lr][ls] = true;
+    return m;
+  }
+  function allowed(roleId, screen) {
+    var sec = sectionOf(screen);
+    if (!sec) return true; /* bölməyə aid olmayan ekranları marşrutlaşdırıcı özü idarə edir */
+    return !!matrix()[roleId][sec.id];
+  }
+  function audit(e) { e.time = stamp(); data.audit.unshift(e); if (data.audit.length > 60) data.audit.length = 60; }
+
   var API = {
     data: function () { return data; },
     get: function (k) { return data[k]; },
@@ -149,7 +195,45 @@
     post: function (p) { p.time = stamp(); p.id = p.id || ('p' + Date.now()); data.posts.unshift(p); changed(); return p; },
     notify: function (owner, title, text, link) { notify(owner, title, text, link); changed(); },
     touch: changed,
-    hhmm: hhmm
+    hhmm: hhmm,
+
+    /* rollar */
+    ROLES: ROLES, SECTIONS: SECTIONS, PASS: PASS,
+    role: roleById, sectionOf: sectionOf, matrix: matrix,
+    isLocked: function (roleId, secId) { return !!(LOCKED[roleId] && LOCKED[roleId][secId]); },
+    session: function () { return data.session ? roleById(data.session) : null; },
+    login: function (tabel, pass) {
+      tabel = String(tabel || '').replace(/\D/g, '');
+      var r = null;
+      ROLES.forEach(function (x) { if (x.tabel === tabel) r = x; });
+      if (!r || String(pass || '') !== PASS) { audit({ kind: 'fail', who: tabel || '—', text: 'Uğursuz giriş cəhdi' }); changed(); return null; }
+      data.session = r.id; audit({ kind: 'in', who: r.name, role: r.id, text: 'Daxil oldu' }); changed();
+      return r;
+    },
+    logout: function () {
+      var r = API.session(); data.session = null;
+      if (r) audit({ kind: 'out', who: r.name, role: r.id, text: 'Çıxış etdi' });
+      changed();
+    },
+    can: function (screen) { var r = API.session(); return !r || allowed(r.id, screen); },
+    allowed: allowed,
+    deny: function (screen) {
+      var r = API.session(), sec = sectionOf(screen); if (!r) return;
+      var last = data.audit[0];
+      if (last && last.kind === 'deny' && last.screen === screen && last.role === r.id && last.time === stamp()) return;
+      audit({ kind: 'deny', who: r.name, role: r.id, screen: screen, section: sec ? sec.label : screen, text: 'Bağlı bölməyə giriş cəhdi bloklandı' });
+      changed();
+    },
+    setAccess: function (roleId, secId, val) {
+      if (LOCKED[roleId] && LOCKED[roleId][secId]) return;
+      data.access = data.access || {}; data.access[roleId] = data.access[roleId] || {};
+      data.access[roleId][secId] = !!val;
+      var r = roleById(roleId), sc = SECTIONS.filter(function (x) { return x.id === secId; })[0];
+      audit({ kind: 'acl', who: 'HR', role: roleId, section: sc ? sc.label : secId, text: (r ? r.short : roleId) + ': ' + (sc ? sc.label : secId) + (val ? ' açıldı' : ' bağlandı') });
+      changed();
+    },
+    resetAccess: function () { data.access = null; audit({ kind: 'acl', who: 'HR', text: 'İcazələr standarta qaytarıldı' }); changed(); },
+    auditLog: function (kind) { return data.audit.filter(function (e) { return !kind || e.kind === kind; }); }
   };
 
   load();

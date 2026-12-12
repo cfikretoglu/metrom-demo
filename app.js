@@ -130,7 +130,8 @@
     this.logic.__rerender = function () { self.forceUpdate(); };
     this.unsub = window.MetroDB ? window.MetroDB.on(function () { self.forceUpdate(); }) : null;
   };
-  Screen.prototype.componentDidMount = function () { if (this.logic.componentDidMount) this.logic.componentDidMount(); };
+  Screen.prototype.componentDidMount = function () { markLinks(this.base); if (this.logic.componentDidMount) this.logic.componentDidMount(); };
+  Screen.prototype.componentDidUpdate = function () { markLinks(this.base); };
   Screen.prototype.componentWillUnmount = function () {
     if (this.unsub) this.unsub();
     this.logic.__rerender = null;
@@ -155,10 +156,116 @@
         card('Telefon', 'Mobil tətbiq', 'Sədr, əməkdaş, sürücü, rəis və yeni işçi gözü ilə'),
         card('Emeliyyat_Merkezi', 'Əməliyyat mərkəzi', 'Böyük ekran üçün canlı hadisə lövhəsi'),
         card('Admin_Muracietler', 'HR və admin paneli', 'Müraciətlər, elanlar, vakansiyalar, məlumat idxalı'),
+        h('a', { href: '#Daxil', class: 'lc lc-dark' }, h('strong', null, 'Rol ilə giriş'), h('span', null, 'Tabel nömrəsi və parol: hər rol yalnız öz bölmələrini görür')),
         h('a', { href: 'teqdimat.html', class: 'lc' }, h('strong', null, 'Təqdimat'), h('span', null, '14 slayd: problem, həll, AI köməkçi, yol xəritəsi'))),
-      h('p', { class: 'lnote' }, 'Bütün ad və rəqəmlər nümunədir. Telefonda açanda tətbiq birbaşa mobil görünüşdə başlayır.'),
+      h('p', { class: 'lnote' }, 'Bütün ad və rəqəmlər nümunədir. Giriş etmədən açılan demo təqdimat rejimidir: bütün ekranlar açıqdır. Telefonda tətbiq birbaşa mobil görünüşdə başlayır.'),
       h('div', { class: 'lreset' }, h('button', { onClick: function (ev) { if (window.MetroDB) { window.MetroDB.reset(); ev.currentTarget.textContent = 'Demo sıfırlandı'; } } }, 'Demonu sıfırla'),
         h('span', null, 'Demoda edilən bütün əməliyyatlar (müraciətlər, təsdiqlər, mesajlar) bu brauzerdə yadda qalır. Yeni təqdimatdan əvvəl sıfırlayın.')));
+  }
+
+
+  /* ---------- rol ilə giriş ---------- */
+  var DBX = function () { return window.MetroDB; };
+  function sess() { return DBX() && DBX().session ? DBX().session() : null; }
+  function homeOf(r) { return (isPhoneDevice() && r.homePhone) ? r.homePhone : r.home; }
+  function entryOf(sec) { return (isPhoneDevice() && sec.entryPhone) ? sec.entryPhone : sec.entry; }
+  function targetOf(href) {
+    var m = href && (href.match(/^(?:\.\/|\/)?([A-Za-z0-9_\-]+)\.dc\.html$/) || href.match(/^#([A-Za-z0-9_\-]+)$/));
+    return m ? m[1] : null;
+  }
+  function screenTitle(n) { return ((SCREENS[n] && SCREENS[n].title) || n).replace(/^[0-9.]+\s*·\s*/, ''); }
+  /* "Geri", "Bağla" və "Əsas": bağlı ekrana yox, rolun ana səhifəsinə aparır */
+  function isHomeLink(a) { var l = a.getAttribute('aria-label'), t = (a.textContent || '').trim(); return l === 'Geri' || l === 'Bağla' || t === 'Əsas'; }
+  /* Rol rejimində bağlı bölməyə aparan keçidlər görünmür (real tətbiqdə olduğu kimi),
+     "Demo:" qısayolları və rol seçimi də gizlənir */
+  function markLinks(root) {
+    if (!root || !root.querySelectorAll) return;
+    var r = sess(), d = depth(), here = current();
+    [].forEach.call(root.querySelectorAll('a[href]'), function (a) {
+      var hide = false;
+      if (r) {
+        var t = (a.textContent || '').trim(), tg = targetOf(a.getAttribute('href'));
+        if (/^‹?\s*Demo\b/.test(t) || /^‹\s*Rol seçimi/.test(t)) hide = true;
+        else if (tg && SCREENS[tg] && !DBX().can(tg)) hide = isHomeLink(a) ? (d === 0 && here === homeOf(r)) : true;
+      }
+      if (hide) a.setAttribute('data-hide', '1'); else a.removeAttribute('data-hide');
+    });
+  }
+  var LOCK = function (size, color) {
+    return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+      h('rect', { x: 5, y: 11, width: 14, height: 10, rx: 2 }), h('path', { d: 'M8 11V7a4 4 0 0 1 8 0v4' }));
+  };
+
+  /* Yuxarıdakı zolaq: kim daxil olub, hansı bölmələr açıqdır, çıxış */
+  function SessBar() { PComponent.call(this); this.state = { open: false }; }
+  SessBar.prototype = Object.create(PComponent.prototype);
+  SessBar.prototype.render = function () {
+    var self = this, r = sess(), D = DBX(), m = D.matrix();
+    var list = D.SECTIONS.map(function (sec) {
+      var ok = m[r.id][sec.id];
+      return h('a', { href: '#' + entryOf(sec), class: ok ? 'ok' : 'no' },
+        h('span', null, sec.label), h('em', null, ok ? 'açıq' : LOCK(14, '#9E1712'), ok ? null : ' bağlı'));
+    });
+    return h('div', { id: 'sess' },
+      h('span', { class: 'sm' }, 'M'),
+      h('span', { class: 'sn' }, h('strong', null, r.name), h('span', null, r.short)),
+      h('button', { type: 'button', 'aria-expanded': this.state.open ? 'true' : 'false', onClick: function () { self.setState({ open: !self.state.open }); } }, 'İcazələrim'),
+      h('button', { type: 'button', onClick: function () { D.logout(); history.replaceState({ mdepth: 0 }, '', '#Daxil'); show(); } }, 'Çıxış'),
+      this.state.open ? h('div', { class: 'sdrop' },
+        h('p', null, 'Demo: ' + r.short + ' hansı bölmələri görür. Bağlı bölməyə klikləyin: giriş bloklanacaq və jurnala yazılacaq.'), list) : null);
+  };
+
+  /* Giriş ekranı: tabel nömrəsi və parol */
+  function Auth() { PComponent.call(this); this.state = { t: '', p: '', err: '' }; }
+  Auth.prototype = Object.create(PComponent.prototype);
+  Auth.prototype.render = function () {
+    var self = this, D = DBX(), r = sess(), st = this.state;
+    function enter(ev) {
+      if (ev) ev.preventDefault();
+      var x = D.login(st.t, st.p);
+      if (!x) { self.setState({ err: 'Tabel nömrəsi və ya parol yanlışdır.' }); return; }
+      history.replaceState({ mdepth: 0 }, '', '#' + homeOf(x)); show();
+    }
+    var head = h('div', { class: 'ahead' }, h('span', { class: 'alogo' }, 'M'),
+      h('div', null, h('strong', null, 'MetroM'), h('span', null, 'Bakı Metropoliteni əməkdaşları üçün')));
+    if (r) {
+      return h('div', { class: 'auth' }, h('div', { class: 'acard' }, head,
+        h('p', { class: 'atext' }, 'Siz ', h('strong', null, r.name), ' (' + r.title + ') kimi daxil olmusunuz.'),
+        h('a', { class: 'abtn', href: '#' + homeOf(r) }, 'Ana səhifəmə keç'),
+        h('button', { type: 'button', class: 'abtn2', onClick: function () { D.logout(); self.setState({ t: '', p: '', err: '' }); show(); } }, 'Çıxış et və başqa rolla gir')));
+    }
+    var rows = D.ROLES.map(function (x) {
+      return h('button', { type: 'button', class: 'arow', onClick: function () { self.setState({ t: x.tabel, p: D.PASS, err: '' }); } },
+        h('span', { class: 'ar1' }, h('strong', null, x.short), h('span', null, x.name + ' · ' + x.title)),
+        h('span', { class: 'ar2' }, x.tabel));
+    });
+    return h('div', { class: 'auth' }, h('form', { class: 'acard', onSubmit: enter }, head,
+      h('h1', null, 'Daxil olun'),
+      h('label', null, 'Tabel nömrəsi', h('input', { inputmode: 'numeric', autocomplete: 'username', value: st.t, onInput: function (e) { self.setState({ t: e.currentTarget.value, err: '' }); } })),
+      h('label', null, 'Parol', h('input', { type: 'password', autocomplete: 'current-password', value: st.p, onInput: function (e) { self.setState({ p: e.currentTarget.value, err: '' }); } })),
+      st.err ? h('p', { class: 'aerr', role: 'alert' }, st.err) : null,
+      h('button', { type: 'submit', class: 'abtn' }, 'Daxil ol'),
+      h('div', { class: 'asamp' }, h('p', null, 'Nümunə hesablar · sətrə klikləyin, xanalar dolsun'), rows,
+        h('p', { class: 'anote' }, 'Parol hamı üçün ' + D.PASS + ' (nümunə). Real sistemdə hər işçiyə HR ayrıca birdəfəlik parol verir, ilk girişdə işçi öz parolunu qoyur.')),
+      h('a', { class: 'aback', href: '#' }, '‹ Təqdimat rejimi: bütün ekranlar açıq')));
+  };
+
+  /* Bağlı bölmə */
+  function Denied(props) {
+    var D = DBX(), r = sess(), sec = D.sectionOf(props.name), m = D.matrix();
+    var who = D.ROLES.filter(function (x) { return m[x.id][sec.id]; }).map(function (x) { return x.short; });
+    var last = D.auditLog('deny')[0];
+    return h('div', { class: 'auth' }, h('div', { class: 'acard' },
+      h('span', { class: 'dlock' }, LOCK(30, '#D7261E')),
+      h('h1', null, 'Bu bölmə sizin üçün bağlıdır'),
+      h('p', { class: 'atext' }, h('strong', null, sec.label), who.length ? ' yalnız bu rollar üçün açıqdır: ' + who.join(', ') + '.' : ' heç bir rol üçün açıq deyil.'),
+      h('dl', { class: 'dmeta' },
+        h('dt', null, 'Siz'), h('dd', null, r.name + ' · ' + r.title),
+        h('dt', null, 'Açmaq istədiyiniz'), h('dd', null, screenTitle(props.name)),
+        h('dt', null, 'Qeyd'), h('dd', null, 'Cəhd giriş jurnalına yazıldı' + (last ? ' · ' + last.time.split(', ')[1] : ''))),
+      h('p', { class: 'anote' }, 'İcazəni HR və admin panelində "Rollar və icazələr" bölməsi verir.'),
+      h('a', { class: 'abtn', href: '#' + homeOf(r) }, 'Ana səhifəmə qayıt'),
+      depth() > 0 ? h('a', { class: 'abtn2', href: '#', 'data-back': '1' }, '‹ Geri') : null));
   }
 
   /* ---------- marşrut və ölçü ---------- */
@@ -172,24 +279,28 @@
   function current() {
     var n = decodeURIComponent(location.hash.replace(/^#/, ''));
     if (n in ALIAS) n = ALIAS[n];
+    if (n === 'Daxil') return n;
+    var r = sess();
+    if (r && (!n || n === 'Telefon' || !SCREENS[n])) return homeOf(r);
     if (!n) return isPhoneDevice() ? 'Telefon' : '';
     return SCREENS[n] ? n : '';
   }
+  function setBody(c) { document.body.className = c + (sess() ? ' has-sess' : ''); }
   function layout(name) {
-    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight - (sess() ? 44 : 0);
     var box = document.getElementById('box');
     if (!box) return;
-    if (!name) { box.style.cssText = ''; document.body.className = 'is-landing'; return; }
+    if (!name) { box.style.cssText = ''; setBody('is-landing'); return; }
     var s = SCREENS[name], sc, ph = s.h;
     if (s.phone && isPhoneDevice() && vw <= vh) {
       sc = vw / s.w; ph = Math.max(vh / sc, 520);
-      document.body.className = 'is-phone';
+      setBody('is-phone');
     } else if (s.phone) {
       sc = Math.min(1, (vh - 32) / s.h);
-      document.body.className = 'is-phone-desk';
+      setBody('is-phone-desk');
     } else {
       sc = Math.min(1, vw / s.w);
-      document.body.className = isPhoneDevice() ? 'is-wide is-wide-phone' : 'is-wide';
+      setBody(isPhoneDevice() ? 'is-wide is-wide-phone' : 'is-wide');
     }
     stage.style.setProperty('--ph', ph + 'px');
     box.style.width = (s.w * sc) + 'px';
@@ -198,17 +309,26 @@
     if (inner) { inner.style.width = s.w + 'px'; inner.style.transform = 'scale(' + sc + ')'; }
   }
   function show() {
-    var name = current();
+    var name = current(), r = sess();
+    var bar = r ? h(SessBar, { key: 'sb-' + name + '-' + Date.now() }) : null;
+    if (name === 'Daxil' || (name && r && !DBX().can(name))) {
+      styleTag.textContent = '';
+      render(null, stage);
+      if (name === 'Daxil') { document.title = 'Giriş · MetroM'; render(h('div', { id: 'wrap' }, bar, h(Auth)), stage); setBody('is-auth'); }
+      else { DBX().deny(name); document.title = 'Bağlıdır · MetroM'; render(h('div', { id: 'wrap' }, bar, h(Denied, { name: name })), stage); setBody('is-auth is-denied'); }
+      window.scrollTo(0, 0);
+      return;
+    }
     styleTag.textContent = name ? SCREENS[name].css : '';
     document.title = name ? SCREENS[name].title + ' · MetroM' : 'MetroM · demo';
     render(null, stage);
     if (!name) { render(h('div', { id: 'box' }, h(Landing)), stage); }
     else {
       var back = depth() > 0, sd = SCREENS[name], home = null;
-      if (!isPhoneDevice()) home = h('a', { href: '#', class: 'home', 'data-back': '1' }, back ? '‹ Geri' : '‹ Başlanğıc');
-      else if (!sd.phone) home = h('div', { class: 'wbar' }, h('a', { href: '#', 'data-back': '1' }, back ? '‹ Geri' : '‹ Rol seçimi'),
+      if (!isPhoneDevice()) home = (r && !back) ? null : h('a', { href: '#', class: 'home', 'data-back': '1' }, back ? '‹ Geri' : '‹ Başlanğıc');
+      else if (!sd.phone) home = h('div', { class: 'wbar' }, (r && !back) ? null : h('a', { href: '#', 'data-back': '1' }, back ? '‹ Geri' : '‹ Rol seçimi'),
         h('span', null, 'Bu ekran kompüter üçündür. Telefonu üfüqi çevirin və ya barmaqla böyüdün.'));
-      render(h('div', { id: 'wrap' }, h('div', { id: 'box' }, h('div', { class: 'inner' }, h(Screen, { name: name, key: name }))), home), stage);
+      render(h('div', { id: 'wrap' }, bar, h('div', { id: 'box' }, h('div', { class: 'inner' }, h(Screen, { name: name, key: name }))), home), stage);
     }
     layout(name);
     window.scrollTo(0, 0);
@@ -228,6 +348,8 @@
     var m = href && href.match(/^(?:\.\/|\/)?([A-Za-z0-9_\-]+)\.dc\.html$/);
     if (a.hasAttribute('data-back')) { e.preventDefault(); if (depth() > 0) history.back(); else go(''); return; }
     if ((label === 'Geri' || label === 'Bağla') && depth() > 0) { e.preventDefault(); history.back(); return; }
+    var rs = sess(), tg0 = targetOf(href);
+    if (rs && tg0 && SCREENS[tg0] && !DBX().can(tg0) && isHomeLink(a)) { e.preventDefault(); go(homeOf(rs)); return; }
     var m2 = href && href.match(/^#([A-Za-z0-9_\-]+)$/);
     if (!m && m2) m = m2;
     if (m) { e.preventDefault(); go(ALIAS[m[1]] === '' ? '' : m[1]); }
