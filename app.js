@@ -8,9 +8,14 @@
 
   /* ---------- DCLogic: ekran məntiqinin baza sinfi ---------- */
   function DCLogic(props) { this.props = props || {}; this.state = {}; }
+  var KEEP = { Admin_Elan: 1, Stansiya_Brifinq: 1, Isci_Xeberdarliq: 1, Dogum_Gunu: 1, Dogum_Gunu_Men: 1, Tesekkur: 1, Sesin_Var: 1,
+    Sosial_Post: 1, Chat_Yazisma: 1, Onboarding: 1, Telimler: 1, Qiymetlendirme: 1, Bos_Novbeler: 1, Yeni_Uzv: 1, HR_Vakansiya: 1,
+    Isci_Vakansiya: 1, Admin_Idxal: 1, Admin_Forma: 1, Admin_Qaydalar: 1, Admin_Moderasiya: 1, Profil: 1, Ayarlar_Mexfilik: 1,
+    IH_Ayarlar: 1, Yemekxana: 1, Sernisin_Yardim: 1, Isci_Karyera: 1, Stansiya_Jurnal: 1, Yol_Icaze: 1, Tibbi_Yoxlama: 1, Xeberler: 1 };
   DCLogic.prototype.setState = function (u, cb) {
     var p = typeof u === 'function' ? u(this.state, this.props) : u;
     this.state = Object.assign({}, this.state, p);
+    if (this.__name && KEEP[this.__name] && window.MetroDB) window.MetroDB.saveScreen(this.__name, this.state);
     if (this.__rerender) this.__rerender();
     if (cb) cb();
   };
@@ -119,10 +124,15 @@
     var p = prep(this.props.name), self = this;
     this.logic = new p.Logic(Object.assign({}, p.data.props));
     if (!this.logic.state) this.logic.state = {};
+    var nm = this.props.name;
+    if (KEEP[nm] && window.MetroDB && window.MetroDB.screenState(nm)) this.logic.state = Object.assign({}, this.logic.state, window.MetroDB.screenState(nm));
+    this.logic.__name = nm;
     this.logic.__rerender = function () { self.forceUpdate(); };
+    this.unsub = window.MetroDB ? window.MetroDB.on(function () { self.forceUpdate(); }) : null;
   };
   Screen.prototype.componentDidMount = function () { if (this.logic.componentDidMount) this.logic.componentDidMount(); };
   Screen.prototype.componentWillUnmount = function () {
+    if (this.unsub) this.unsub();
     this.logic.__rerender = null;
     if (this.logic.componentWillUnmount) this.logic.componentWillUnmount();
   };
@@ -145,7 +155,9 @@
         card('Telefon', 'Mobil tətbiq', 'Sədr, əməkdaş, sürücü, rəis və yeni işçi gözü ilə'),
         card('Emeliyyat_Merkezi', 'Əməliyyat mərkəzi', 'Böyük ekran üçün canlı hadisə lövhəsi'),
         card('Admin_Muracietler', 'HR və admin paneli', 'Müraciətlər, elanlar, vakansiyalar, məlumat idxalı')),
-      h('p', { class: 'lnote' }, 'Bütün ad və rəqəmlər nümunədir. Telefonda açanda tətbiq birbaşa mobil görünüşdə başlayır.'));
+      h('p', { class: 'lnote' }, 'Bütün ad və rəqəmlər nümunədir. Telefonda açanda tətbiq birbaşa mobil görünüşdə başlayır.'),
+      h('div', { class: 'lreset' }, h('button', { onClick: function (ev) { if (window.MetroDB) { window.MetroDB.reset(); ev.currentTarget.textContent = 'Demo sıfırlandı'; } } }, 'Demonu sıfırla'),
+        h('span', null, 'Demoda edilən bütün əməliyyatlar (müraciətlər, təsdiqlər, mesajlar) bu brauzerdə yadda qalır. Yeni təqdimatdan əvvəl sıfırlayın.')));
   }
 
   /* ---------- marşrut və ölçü ---------- */
