@@ -151,7 +151,7 @@
   /* ---------- marşrut və ölçü ---------- */
   var stage = document.getElementById('stage');
   stage.innerHTML = '';
-  var isPhoneDevice = function () { return Math.min(window.innerWidth, window.screen.width) < 600; };
+  var isPhoneDevice = function () { return Math.min(screen.width, screen.height) < 600 || Math.min(window.innerWidth, window.innerHeight) < 480; };
   var styleTag = document.createElement('style');
   document.head.appendChild(styleTag);
   var ALIAS = { Basla: '' };
@@ -168,7 +168,7 @@
     if (!box) return;
     if (!name) { box.style.cssText = ''; document.body.className = 'is-landing'; return; }
     var s = SCREENS[name], sc, ph = s.h;
-    if (s.phone && isPhoneDevice()) {
+    if (s.phone && isPhoneDevice() && vw <= vh) {
       sc = vw / s.w; ph = Math.max(vh / sc, 520);
       document.body.className = 'is-phone';
     } else if (s.phone) {
@@ -176,7 +176,7 @@
       document.body.className = 'is-phone-desk';
     } else {
       sc = Math.min(1, vw / s.w);
-      document.body.className = 'is-wide';
+      document.body.className = isPhoneDevice() ? 'is-wide is-wide-phone' : 'is-wide';
     }
     stage.style.setProperty('--ph', ph + 'px');
     box.style.width = (s.w * sc) + 'px';
@@ -191,7 +191,10 @@
     render(null, stage);
     if (!name) { render(h('div', { id: 'box' }, h(Landing)), stage); }
     else {
-      var home = isPhoneDevice() ? null : h('a', { href: '#', class: 'home', 'aria-label': 'Başlanğıc səhifə' }, '‹ Başlanğıc');
+      var back = depth() > 0, sd = SCREENS[name], home = null;
+      if (!isPhoneDevice()) home = h('a', { href: '#', class: 'home', 'data-back': '1' }, back ? '‹ Geri' : '‹ Başlanğıc');
+      else if (!sd.phone) home = h('div', { class: 'wbar' }, h('a', { href: '#', 'data-back': '1' }, back ? '‹ Geri' : '‹ Rol seçimi'),
+        h('span', null, 'Bu ekran kompüter üçündür. Telefonu üfüqi çevirin və ya barmaqla böyüdün.'));
       render(h('div', { id: 'wrap' }, h('div', { id: 'box' }, h('div', { class: 'inner' }, h(Screen, { name: name, key: name }))), home), stage);
     }
     layout(name);
@@ -210,7 +213,10 @@
     var href = a.getAttribute('href');
     var label = a.getAttribute('aria-label');
     var m = href && href.match(/^(?:\.\/|\/)?([A-Za-z0-9_\-]+)\.dc\.html$/);
+    if (a.hasAttribute('data-back')) { e.preventDefault(); if (depth() > 0) history.back(); else go(''); return; }
     if ((label === 'Geri' || label === 'Bağla') && depth() > 0) { e.preventDefault(); history.back(); return; }
+    var m2 = href && href.match(/^#([A-Za-z0-9_\-]+)$/);
+    if (!m && m2) m = m2;
     if (m) { e.preventDefault(); go(ALIAS[m[1]] === '' ? '' : m[1]); }
     else if (href === '#') { e.preventDefault(); go(''); }
   });
