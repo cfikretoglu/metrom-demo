@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C2740">
+<meta name="robots" content="noindex, nofollow">
+<title>MetroM · demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+html, body { margin: 0; padding: 0; }
+body { font-family: Inter, system-ui, sans-serif; color: #1C2740; -webkit-text-size-adjust: 100%; }
+a { color: inherit; text-decoration: none; }
+input, textarea, button { font-family: Inter, system-ui, sans-serif; }
+#stage { min-height: 100vh; }
+#box { position: relative; overflow: hidden; }
+#box > .inner { transform-origin: top left; }
+body.is-phone { background: #F4F5F7; }
+body.is-phone #box { overflow: visible; }
+body.is-phone-desk { background: #2B3140; }
+body.is-phone-desk #stage { display: flex; justify-content: center; align-items: flex-start; padding: 16px 0; box-sizing: border-box; }
+body.is-phone-desk #box { border-radius: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+body.is-wide { background: #E9ECF1; }
+body.is-wide #stage { display: flex; justify-content: center; }
+body.is-landing { background: #F4F5F7; }
+.landing { max-width: 960px; margin: 0 auto; padding: 64px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px; }
+.lhead { display: flex; align-items: center; gap: 16px; }
+.lhead h1 { margin: 0; font-size: 32px; }
+.lhead p { margin: 4px 0 0; color: #5B6475; font-size: 15px; }
+.logo { width: 56px; height: 56px; border-radius: 14px; background: #D7261E; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 30px; }
+.lgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.lc { background: #FFFFFF; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 1px 3px rgba(28,39,64,.08); border: 1px solid #E6E8EC; }
+.lc:hover { border-color: #D7261E; }
+.lc strong { font-size: 18px; }
+.lc span { font-size: 14px; color: #5B6475; line-height: 1.45; }
+.lnote { margin: 0; font-size: 13px; color: #5B6475; }
+#nojs { padding: 40px; font-size: 16px; }
+.home { position: fixed; left: 16px; bottom: 16px; z-index: 50; background: #1C2740; color: #FFFFFF; font-size: 13px; font-weight: 600; padding: 10px 14px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+.home:hover { background: #D7261E; }
+</style>
+</head>
+<body>
+<div id="stage"><p id="nojs">Demo yüklənir…</p></div>
+<script src="preact.min.js"></script>
+<script src="screens.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
