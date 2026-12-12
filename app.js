@@ -154,7 +154,8 @@
         card('Main', 'İdarə Heyəti paneli', 'Göstəricilər, AI səhər xülasəsi, üç əsas problem'),
         card('Telefon', 'Mobil tətbiq', 'Sədr, əməkdaş, sürücü, rəis və yeni işçi gözü ilə'),
         card('Emeliyyat_Merkezi', 'Əməliyyat mərkəzi', 'Böyük ekran üçün canlı hadisə lövhəsi'),
-        card('Admin_Muracietler', 'HR və admin paneli', 'Müraciətlər, elanlar, vakansiyalar, məlumat idxalı')),
+        card('Admin_Muracietler', 'HR və admin paneli', 'Müraciətlər, elanlar, vakansiyalar, məlumat idxalı'),
+        h('a', { href: 'teqdimat.html', class: 'lc' }, h('strong', null, 'Təqdimat'), h('span', null, '14 slayd: problem, həll, AI köməkçi, yol xəritəsi'))),
       h('p', { class: 'lnote' }, 'Bütün ad və rəqəmlər nümunədir. Telefonda açanda tətbiq birbaşa mobil görünüşdə başlayır.'),
       h('div', { class: 'lreset' }, h('button', { onClick: function (ev) { if (window.MetroDB) { window.MetroDB.reset(); ev.currentTarget.textContent = 'Demo sıfırlandı'; } } }, 'Demonu sıfırla'),
         h('span', null, 'Demoda edilən bütün əməliyyatlar (müraciətlər, təsdiqlər, mesajlar) bu brauzerdə yadda qalır. Yeni təqdimatdan əvvəl sıfırlayın.')));
