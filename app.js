@@ -157,7 +157,7 @@
         card('Emeliyyat_Merkezi', 'Əməliyyat mərkəzi', 'Böyük ekran üçün canlı hadisə lövhəsi'),
         card('Admin_Muracietler', 'HR və admin paneli', 'Müraciətlər, elanlar, vakansiyalar, məlumat idxalı'),
         h('a', { href: '#Daxil', class: 'lc lc-dark' }, h('strong', null, 'Rol ilə giriş'), h('span', null, 'Tabel nömrəsi və parol: hər rol yalnız öz bölmələrini görür')),
-        h('a', { href: 'teqdimat.html', class: 'lc' }, h('strong', null, 'Təqdimat'), h('span', null, '16 slayd: problem, həll, İdarə Heyəti, AI köməkçi, yol xəritəsi'))),
+        h('a', { href: 'teqdimat.html', class: 'lc' }, h('strong', null, 'Təqdimat'), h('span', null, '15 slayd: problem, həll, İdarə Heyəti, AI köməkçi, yol xəritəsi'))),
       h('p', { class: 'lnote' }, 'Bütün ad və rəqəmlər nümunədir. Giriş etmədən açılan demo təqdimat rejimidir: bütün ekranlar açıqdır. Telefonda tətbiq birbaşa mobil görünüşdə başlayır.'),
       h('div', { class: 'lreset' }, h('button', { onClick: function (ev) { if (window.MetroDB) { window.MetroDB.reset(); ev.currentTarget.textContent = 'Demo sıfırlandı'; } } }, 'Demonu sıfırla'),
         h('span', null, 'Demoda edilən bütün əməliyyatlar (müraciətlər, təsdiqlər, mesajlar) bu brauzerdə yadda qalır. Yeni təqdimatdan əvvəl sıfırlayın.')));

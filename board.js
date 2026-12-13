@@ -257,7 +257,7 @@
       { text: 'Marşrut 12 üzrə avtobus çatışmazlığını 3 gün ərzində aradan qaldırmaq', exec: 'park4', curator: 'Yerüstü nəqliyyat', due: '14.12.2026', conf: 96 },
       { text: 'Bütün depolarda təmirdə olan avtobusların səbəb siyahısını hazırlamaq', exec: 'texniki', curator: 'Yerüstü nəqliyyat', due: '18.12.2026', conf: 92 },
       { text: 'Yeni il günlərində metro və avtobusların iş rejimi barədə təklif vermək', exec: 'metro_ist', curator: 'Metro istismarı', due: '20.12.2026', conf: 88 },
-      { text: 'MetroM platformasının pilot mərhələsi üçün təklif hazırlamaq', exec: 'strateji', curator: 'İnkişaf və layihələr', due: '25.12.2026', conf: 81, unsure: 'İcraçı protokolda aydın göstərilməyib. Yoxlayın.' }
+      { text: 'Stansiyalarda sərnişin axınını sayan sensorların quraşdırılması üzrə təklif hazırlamaq', exec: 'strateji', curator: 'İnkişaf və layihələr', due: '25.12.2026', conf: 81, unsure: 'İcraçı protokolda aydın göstərilməyib. Yoxlayın.' }
     ]
   };
 
