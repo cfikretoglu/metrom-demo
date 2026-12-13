@@ -301,6 +301,9 @@
     } else {
       sc = Math.min(1, vw / s.w);
       setBody(isPhoneDevice() ? 'is-wide is-wide-phone' : 'is-wide');
+      /* kompüter ekranı məzmuna görə uzanır (tab və siyahılar hündürlüyü dəyişir) */
+      var inn = box.firstElementChild, root = inn && inn.firstElementChild;
+      if (root && root.offsetHeight) ph = Math.max(s.h, root.offsetHeight);
     }
     stage.style.setProperty('--ph', ph + 'px');
     box.style.width = (s.w * sc) + 'px';
@@ -331,6 +334,7 @@
       render(h('div', { id: 'wrap' }, bar, h('div', { id: 'box' }, h('div', { class: 'inner' }, h(Screen, { name: name, key: name }))), home), stage);
     }
     layout(name);
+    watchSize(name);
     window.scrollTo(0, 0);
   }
   /* Naviqasiya: hər keçid tarixçəyə yazılır, "Geri" və "Bağla" əvvəlki ekrana qaytarır */
@@ -358,5 +362,15 @@
   window.addEventListener('popstate', show);
   window.addEventListener('hashchange', function () { if (!history.state) history.replaceState({ mdepth: 0 }, '', location.href); show(); });
   window.addEventListener('resize', function () { layout(current()); });
+  var ro = null;
+  function watchSize(name) {
+    if (ro) { ro.disconnect(); ro = null; }
+    var s = SCREENS[name], box = document.getElementById('box');
+    if (!s || s.phone || !box || !window.ResizeObserver) return;
+    var root = box.firstElementChild && box.firstElementChild.firstElementChild;
+    if (!root) return;
+    ro = new ResizeObserver(function () { layout(current()); });
+    ro.observe(root);
+  }
   show();
 })();

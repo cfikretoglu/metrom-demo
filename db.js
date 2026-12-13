@@ -30,6 +30,7 @@
       imported: false,
       shifts: { taken: [] },
       screens: {},
+      board: null,    /* İdarə Heyəti: istiqamət seçimi, tapşırıqlar, təsdiqlər, protokollar */
       session: null,  /* rol ilə giriş: rolun id-si; null = təqdimat rejimi (hamısı açıq) */
       access: null,   /* HR-ın dəyişdiyi icazələr; null = standart */
       audit: []       /* giriş, çıxış və bloklanan cəhdlər */
@@ -98,7 +99,10 @@
 
   /* ---------- rollar və bölmələr (nümunə) ---------- */
   var SECTIONS = [
-    { id: 'ih', entry: 'Main', entryPhone: 'IH_Telefon', label: 'İdarə Heyəti paneli', screens: ['Main', 'Emeliyyat_Merkezi', 'IH_Telefon', 'IH_Hadiseler', 'IH_AI', 'IH_Ayarlar'] },
+    { id: 'ih', entry: 'Main', entryPhone: 'IH_Telefon', label: 'İdarə Heyəti paneli', screens: ['Main', 'Emeliyyat_Merkezi', 'IH_Telefon', 'IH_Hadiseler', 'IH_AI', 'IH_Ayarlar',
+      'IH_Gostericiler', 'IH_Maliyye', 'IH_Layiheler', 'IH_Layihe', 'IH_Tesdiqler', 'IH_Tesdiq'] },
+    { id: 'protokol', entry: 'IH_Tapsiriqlar', label: 'Protokollar və icraya nəzarət', screens: ['IH_Tapsiriqlar'] },
+    { id: 'tapsiriq', entry: 'Tapsiriqlarim', label: 'Tapşırıqlarım', screens: ['Tapsiriqlarim'] },
     { id: 'hr', entry: 'Admin_Muracietler', label: 'HR və admin paneli', screens: ['Admin_Muracietler', 'Admin_Forma', 'HR_Vakansiya', 'Admin_Elan', 'Admin_Qaydalar', 'Admin_Moderasiya', 'Admin_Idxal'] },
     { id: 'reis', entry: 'Reis_Tesdiq', label: 'Rəis təsdiqləri', screens: ['Reis_Tesdiq'] },
     { id: 'surucu', entry: 'Surucu', label: 'Sürücü kabineti', screens: ['Surucu', 'Tibbi_Yoxlama', 'Surucu_Pozuntu', 'Surucu_Maas', 'Surucu_Etiraz', 'Kiosk'] },
@@ -113,7 +117,10 @@
   ];
   /* Parol hamı üçün eynidir, çünki nümunədir. Real sistemdə hər işçiyə ayrıca birdəfəlik parol verilir. */
   var ROLES = [
-    { id: 'ih', tabel: '100001', name: '[Ad Soyad]', title: 'İdarə Heyətinin sədri', short: 'İdarə Heyəti', home: 'Main', homePhone: 'IH_Telefon', grants: ['ih'] },
+    { id: 'ih', tabel: '100001', name: '[Ad Soyad]', title: 'İdarə Heyətinin sədri', short: 'Sədr', home: 'Main', homePhone: 'IH_Telefon', grants: ['ih', 'protokol', 'tapsiriq'] },
+    { id: 'muavin', tabel: '100002', name: '[Ad Soyad]', title: 'Sədr müavini · yerüstü nəqliyyat', short: 'Sədr müavini', home: 'Main', homePhone: 'IH_Telefon', grants: ['ih', 'protokol', 'tapsiriq'], curator: 'Yerüstü nəqliyyat (BakuBus, Bakı Taksi)', dir: 'bus' },
+    { id: 'aparat', tabel: '20188', name: 'Günel Həsənova', title: 'İcraya nəzarət və sənədlərlə iş departamenti', short: 'İcraya nəzarət', home: 'IH_Tapsiriqlar', grants: ['protokol'] },
+    { id: 'depo', tabel: '60412', name: 'Tural Məmmədli', title: 'Park №4 direktoru · BakuBus', short: 'Depo direktoru', home: 'Tapsiriqlarim', grants: ['tapsiriq'], exec: 'park4' },
     { id: 'hr', tabel: '20515', name: 'Aytən Quliyeva', title: 'HR mütəxəssisi', short: 'HR', home: 'Admin_Muracietler', grants: ['hr'] },
     { id: 'reis', tabel: '30120', name: 'Səbinə Kərimova', title: 'Bölmə rəisi · "Nizami" stansiyası', short: 'Bölmə rəisi', home: 'Reis_Tesdiq', grants: ['reis'] },
     { id: 'isci', tabel: '30418', name: 'Leyla Hüseynova', title: 'Stansiya növbətçisi', short: 'Əməkdaş', home: 'Ana_Isci', grants: ['isci', 'stansiya', 'komm', 'karyera'] },
