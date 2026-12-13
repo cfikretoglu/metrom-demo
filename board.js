@@ -95,7 +95,7 @@
       { name: 'Enerji və infrastruktur', plan: 30.0, src: [12.1, 0, 4.9] },
       { name: 'Rəqəmsal: MetroM, ödəniş, GPS', plan: 4.0, src: [0, 0, 1.2] }
     ],
-    capexSrc: [['Dövlət investisiya proqramı', '#1C2740'], ['Kredit (dövlət zəmanəti)', '#2B4C9B'], ['Öz vəsaiti', '#0F7C86']],
+    capexSrc: [['Dövlət investisiya proqramı', '#257de0'], ['Kredit (dövlət zəmanəti)', '#00b894'], ['Öz vəsaiti', '#f2a600']],
     debt: [['Yan', 3.6], ['Fev', 0], ['Mar', 0.4], ['Apr', 4.1], ['May', 0], ['İyn', 0.4], ['İyl', 3.6], ['Avq', 0], ['Sen', 0.4], ['Okt', 4.1], ['Noy', 0], ['Dek', 4.1]],
     loans: [
       { name: '[Beynəlxalq bank] krediti · dövlət zəmanəti', total: 180.0, drawn: 74.2, left: 105.8, next: '15.01.2027', pay: 3.6 },
