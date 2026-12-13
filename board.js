@@ -114,7 +114,7 @@
   FIN.passDir = [['Metro', 2.1], ['BakuBus', 5.4], ['Bakı Taksi', 9.8]];
   FIN.dirShare = [['Metro', 0.415, 0.409, 18], ['BakuBus', 0.445, 0.468, 41], ['Bakı Taksi', 0.104, 0.098, 0], ['Digər (reklam, icarə)', 0.036, 0.025, 0]];
   FIN.cash = {
-    at: '14.12.2026 · 08:00',
+    at: '11.12.2026 · 08:00',
     accounts: [
       { name: 'Metro: əsas cari hesab', bank: '[bank]', sum: 38.4, free: true },
       { name: 'BakuBus: cari hesab', bank: '[bank]', sum: 9.6, free: true },
@@ -174,14 +174,14 @@
     var f1 = function (x) { return String(x.toFixed(1)).replace('.', ','); };
     var pct = function (a, b) { return (a >= b ? '▲ ' : '▼ ') + f1(Math.abs(a - b) * 100 / b) + '%'; };
     return [
-      { id: 'cash', tab: 'cash', k: 'Mövcud nağd pul', v: f1(cash) + ' mln ₼', d: pct(cash, F.cash.prevTotal) + ' keçən ay', good: cash >= F.cash.prevTotal, t: 'sərbəst ' + f1(free) + ' · məqsədli ' + f1(cash - free), s: 'ok' },
-      { id: 'runway', tab: 'cash', k: 'Pul ehtiyatı', v: runway + ' gün', d: 'dövlət ödənişləri dayansa', good: null, t: 'hədəf: 90 gündən çox', s: runway >= 90 ? 'ok' : runway >= 45 ? 'warn' : 'bad' },
-      { id: 'ocf', tab: 'cash', k: 'Əməliyyat pul axını · noyabr', v: (F.ocf[10] >= 0 ? '+' : '') + f1(F.ocf[10]) + ' mln ₼', d: '▼ ' + f1(F.ocf[9] - F.ocf[10]) + ' mln keçən ay', good: false, t: 'səbəb: subsidiya gecikir · il: +' + f1(F.ocf.slice(0, 11).reduce(function (s, v) { return s + v; }, 0)), s: 'warn' },
-      { id: 'rev', tab: 'pl', k: 'Gəlir · 11 ay', v: f1(rev) + ' mln ₼', d: pct(rev, F.prevYear.rev) + ' keçən il', good: true, t: 'plan ' + f1(rev * 100 / plan) + '%', s: rev >= plan ? 'ok' : rev >= plan * 0.97 ? 'warn' : 'bad' },
-      { id: 'ebitda', tab: 'pl', k: 'EBITDA marjası · 11 ay', v: f1(ebM) + '%', d: '▲ ' + f1(ebM - F.prevYear.ebitdaM) + ' bənd keçən il', good: true, t: 'hədəf 6,0% · EBITDA ' + f1(rev - opx) + ' mln', s: ebM >= 6 ? 'ok' : ebM >= 4 ? 'warn' : 'bad' },
-      { id: 'farebox', tab: 'pl', k: 'Bilet gəliri xərcin neçə %-ni örtür', v: fb + '%', d: '▲ ' + (fb - F.prevYear.farebox) + ' bənd keçən il', good: true, t: 'hədəf 60%', s: fb >= 60 ? 'ok' : 'warn' },
-      { id: 'ar', tab: 'debt', k: 'Debitor borc · 90 gündən çox', v: f1(ar90) + ' mln ₼', d: '▲ ' + f1(ar90 - F.ar.prev90) + ' mln keçən ay', good: false, t: 'hədəf: 1,0 mln-dan az', s: ar90 <= 1 ? 'ok' : ar90 <= 1.5 ? 'warn' : 'bad' },
-      { id: 'pass', tab: 'grow', k: 'Sərnişin · 11 ay', v: f1(pass) + ' mln', d: pct(pass, pass0) + ' keçən il', good: pass >= pass0, t: 'gəlir / sərnişin ' + String((rev / pass).toFixed(2)).replace('.', ',') + ' ₼', s: 'ok' }
+      { id: 'cash', src: '[bank] çıxarışları: bütün hesablar, hər səhər 08:00', tab: 'cash', k: 'Mövcud nağd pul', v: f1(cash) + ' mln ₼', d: pct(cash, F.cash.prevTotal) + ' keçən ay', good: cash >= F.cash.prevTotal, t: 'sərbəst ' + f1(free) + ' · məqsədli ' + f1(cash - free), s: 'ok' },
+      { id: 'runway', src: 'hesablama: sərbəst pul ÷ dövlət ödənişləri olmadan aylıq xalis çıxış ([maliyyə sistemi])', tab: 'cash', k: 'Pul ehtiyatı', v: runway + ' gün', d: 'dövlət ödənişləri dayansa', good: null, t: 'hədəf: 90 gündən çox', s: runway >= 90 ? 'ok' : runway >= 45 ? 'warn' : 'bad' },
+      { id: 'ocf', src: '[maliyyə sistemi]: pul hərəkəti hesabatı, ay bağlananda', tab: 'cash', k: 'Əməliyyat pul axını · noyabr', v: (F.ocf[10] >= 0 ? '+' : '') + f1(F.ocf[10]) + ' mln ₼', d: '▼ ' + f1(F.ocf[9] - F.ocf[10]) + ' mln keçən ay', good: false, t: 'səbəb: subsidiya gecikir · il: +' + f1(F.ocf.slice(0, 11).reduce(function (s, v) { return s + v; }, 0)), s: 'warn' },
+      { id: 'rev', src: '[maliyyə sistemi] və bilet satışı ([ödəniş operatoru]), gündəlik', tab: 'pl', k: 'Gəlir · 11 ay', v: f1(rev) + ' mln ₼', d: pct(rev, F.prevYear.rev) + ' keçən il', good: true, t: 'plan ' + f1(rev * 100 / plan) + '%', s: rev >= plan ? 'ok' : rev >= plan * 0.97 ? 'warn' : 'bad' },
+      { id: 'ebitda', src: '[maliyyə sistemi]: mənfəət və zərər hesabatı, ay bağlananda', tab: 'pl', k: 'EBITDA marjası · 11 ay', v: f1(ebM) + '%', d: '▲ ' + f1(ebM - F.prevYear.ebitdaM) + ' bənd keçən il', good: true, t: 'hədəf 6,0% · EBITDA ' + f1(rev - opx) + ' mln', s: ebM >= 6 ? 'ok' : ebM >= 4 ? 'warn' : 'bad' },
+      { id: 'farebox', src: 'bilet gəliri ([ödəniş operatoru]) ÷ OPEX ([maliyyə sistemi]), aylıq', tab: 'pl', k: 'Bilet gəliri xərcin neçə %-ni örtür', v: fb + '%', d: '▲ ' + (fb - F.prevYear.farebox) + ' bənd keçən il', good: true, t: 'hədəf 60%', s: fb >= 60 ? 'ok' : 'warn' },
+      { id: 'ar', src: '[maliyyə sistemi]: debitor borclar reyestri, həftəlik', tab: 'debt', k: 'Debitor borc · 90 gündən çox', v: f1(ar90) + ' mln ₼', d: '▲ ' + f1(ar90 - F.ar.prev90) + ' mln keçən ay', good: false, t: 'hədəf: 1,0 mln-dan az', s: ar90 <= 1 ? 'ok' : ar90 <= 1.5 ? 'warn' : 'bad' },
+      { id: 'pass', src: 'turniket və validatorlar ([kart sistemi]), gündəlik', tab: 'grow', k: 'Sərnişin · 11 ay', v: f1(pass) + ' mln', d: pct(pass, pass0) + ' keçən il', good: pass >= pass0, t: 'gəlir / sərnişin ' + String((rev / pass).toFixed(2)).replace('.', ',') + ' ₼', s: 'ok' }
     ];
   }
   FIN.cashForecast = cashForecast; FIN.health = finHealth;
