@@ -393,8 +393,9 @@
         b.alerts.unshift({ id: id, dir: a.dir, level: a.level || 'amber', place: a.place, title: a.title, owner: a.owner, status: 'new', steps: [{ who: 'Dispetçer', at: DB.hhmm(), text: a.text }] }); });
       return id;
     },
-    alertStep: function (id, who, text, close) {
-      mutate(function (b) { b.alerts.forEach(function (a) { if (a.id === id) { a.steps.push({ who: who, at: DB.hhmm(), text: text }); a.status = close ? 'done' : 'work'; } }); });
+    /* keep: İdarə Heyətinin göstərişi statusu dəyişmir, tədbiri məsul xidmət yazır */
+    alertStep: function (id, who, text, close, keep) {
+      mutate(function (b) { b.alerts.forEach(function (a) { if (a.id === id) { a.steps.push({ who: who, at: DB.hhmm(), text: text }); a.status = close ? 'done' : keep ? a.status : 'work'; } }); });
     },
     currentProject: function () { return B().proj || 'p1'; },
     setProject: function (id) { mutate(function (b) { b.proj = id; }); }
