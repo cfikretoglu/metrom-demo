@@ -290,8 +290,13 @@
     p.fact = Math.round(p.stages.reduce(function (a, st) { return a + st[1] * st[2] / 100; }, 0));
   });
   var PHOTOS = {
-    p1: [['Tamamlanmış', '28.11.2026', 'Tunel: 2-ci hissə'], ['İcrada', '05.12.2026', 'Stansiya zalı, karkas'], ['İcrada', '09.12.2026', 'Perron'], ['İlkin', '14.03.2024', 'Tikinti sahəsi']],
+    p1: [['İcrada', '09.12.2026', 'Stansiya zalı: üzlük', 'img/p1-sonra-k.jpg'], ['Tamamlanmış', '28.11.2026', 'Tunel: 2-ci hissə'], ['İcrada', '05.12.2026', 'Perron'], ['İlkin', '14.03.2024', 'Stansiya zalı: tikinti', 'img/p1-oncesi-k.jpg']],
     p2: [['İcrada', '10.12.2026', 'Dam örtüyü'], ['İcrada', '02.12.2026', 'Karkas'], ['Tamamlanmış', '15.10.2026', 'Fundament'], ['İlkin', '10.06.2025', 'Sahə']]
+  };
+
+  /* əvvəl və sonra: eyni nöqtədən iki şəkil (nümunə illüstrasiya, generators/draw_station.py) */
+  var COMPARE = {
+    p1: { cap: 'stansiya zalı', before: 'img/p1-oncesi.jpg', after: 'img/p1-sonra.jpg', d0: '14.03.2024', d1: '09.12.2026' }
   };
 
   /* ---------- daxili köməkçilər ---------- */
@@ -311,7 +316,7 @@
   function mln(n) { return String(n.toFixed(1)).replace('.', ',') + ' mln ₼'; }
 
   var X = {
-    DIRS: DIRS, KPI: KPI, METRO: METRO, BUS: BUS, TAXI: TAXI, FIN: FIN, PROJECTS: PROJECTS, PHOTOS: PHOTOS, PEOPLE: PEOPLE, PROTO_DRAFT: PROTO_DRAFT,
+    DIRS: DIRS, KPI: KPI, METRO: METRO, BUS: BUS, TAXI: TAXI, FIN: FIN, PROJECTS: PROJECTS, PHOTOS: PHOTOS, COMPARE: COMPARE, PEOPLE: PEOPLE, PROTO_DRAFT: PROTO_DRAFT,
     fmt: fmt, mln: mln, chip: chip, taskStatus: ST,
     board: B,
     boardDir: function () { return B().dir || 'all'; },
