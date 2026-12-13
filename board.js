@@ -103,6 +103,89 @@
     ]
   };
 
+  /* ---------- CEO maliyyə görünüşü (14.12.2026): pul, mənfəət, borclar, böyümə. Hamısı nümunədir ---------- */
+  /* aylar üzrə gəlir planı, amortizasiya, faiz, vergi; əməliyyat pul axını (xalis); sərnişin (mln) */
+  FIN.planRev = [74.0, 71.5, 76.0, 77.5, 78.6, 77.2, 75.6, 74.4, 78.0, 79.6, 81.2, 82.4];
+  FIN.dep = 2.8; FIN.interest = 0.55; FIN.tax = 0.1;
+  FIN.farebox = 0.578; /* bilet gəlirinin ümumi gəlirdə payı */
+  FIN.prevYear = { rev: 803.9, opex: 771.1, ebitdaM: 4.1, farebox: 60, pass: 488.6 };
+  FIN.ocf = [4.1, -1.8, 6.3, 5.2, 7.9, 1.4, -3.2, -2.6, 6.8, 7.4, 2.9, -4.5];
+  FIN.pass = [[44.1, 42.6], [41.8, 40.9], [46.9, 45.0], [47.2, 45.6], [48.0, 46.1], [45.3, 44.0], [42.1, 41.2], [41.4, 40.3], [47.6, 45.4], [49.0, 46.7], [48.2, 46.4], [49.5, 47.9]];
+  FIN.passDir = [['Metro', 2.1], ['BakuBus', 5.4], ['Bakı Taksi', 9.8]];
+  FIN.dirShare = [['Metro', 0.415, 0.409, 18], ['BakuBus', 0.445, 0.468, 41], ['Bakı Taksi', 0.104, 0.098, 0], ['Digər (reklam, icarə)', 0.036, 0.025, 0]];
+  FIN.cash = {
+    at: '14.12.2026 · 08:00',
+    accounts: [
+      { name: 'Metro: əsas cari hesab', bank: '[bank]', sum: 38.4, free: true },
+      { name: 'BakuBus: cari hesab', bank: '[bank]', sum: 9.6, free: true },
+      { name: 'Bakı Taksi: cari hesab', bank: '[bank]', sum: 2.1, free: true },
+      { name: 'Kassa və yolda olan pul (kart operatoru)', bank: '[ödəniş operatoru]', sum: 3.4, free: true },
+      { name: 'Dövlət investisiya proqramı: məqsədli hesab', bank: '[Dövlət Xəzinədarlığı]', sum: 41.7, free: false }
+    ],
+    prevTotal: 101.4,
+    minReserve: 20,
+    burn: 27.3, /* dövlət ödənişləri olmadan aylıq xalis pul çıxışı */
+    /* növbəti 13 həftə: həftənin başlanğıcı, adi daxilolma, adi ödəniş */
+    weeks: [['14.12', 11.2, 6.2], ['21.12', 11.2, 6.4], ['28.12', 11.5, 7.0], ['04.01', 9.9, 6.1], ['11.01', 10.9, 6.2], ['18.01', 11.2, 6.2], ['25.01', 11.1, 6.3],
+      ['01.02', 11.2, 6.2], ['08.02', 11.2, 6.2], ['15.02', 11.1, 6.3], ['22.02', 11.2, 6.2], ['01.03', 11.2, 6.2], ['08.03', 11.3, 6.2]],
+    /* böyük hadisələr: həftə indeksi, ad, məbləğ (+ daxilolma, − ödəniş), dövlət ödənişidirmi */
+    events: [
+      [1, 'Əmək haqqı (25.12)', -29.6], [1, 'Güzəştli gediş kompensasiyası', 12.6, true], [2, 'Kredit ödənişi (28.12)', -4.1], [2, 'Noyabr subsidiyası (gecikir)', 2.1, true],
+      [3, 'Kilometr əsaslı ödəniş: BakuBus', 11.9, true], [3, 'Enerji (dekabr)', -15.9], [4, 'Kredit ödənişi (15.01)', -3.6],
+      [5, 'Güzəştli gediş kompensasiyası', 12.6, true], [6, 'Əmək haqqı (25.01)', -29.6], [7, 'Kilometr əsaslı ödəniş: BakuBus', 11.9, true], [7, 'Enerji (yanvar)', -15.9],
+      [9, 'Güzəştli gediş kompensasiyası', 12.6, true], [9, 'Rüblük subsidiya', 5.4, true], [10, 'Əmək haqqı (25.02)', -29.6], [11, 'Kilometr əsaslı ödəniş: BakuBus', 11.9, true], [11, 'Enerji (fevral)', -15.9]
+    ]
+  };
+  /* debitor və kreditor borclar: 0–30, 31–60, 61–90, 90+ gün */
+  FIN.ar = { dso: 22, prev90: 1.3, rows: [
+    { name: 'Kilometr əsaslı ödəniş (BakuBus)', who: '[dövlət agentliyi]', a: [11.9, 0, 0, 0] },
+    { name: 'Güzəştli gediş kompensasiyası', who: '[dövlət agentliyi]', a: [12.6, 0, 0, 0] },
+    { name: 'Dövlət subsidiyası (noyabr)', who: '[Maliyyə Nazirliyi]', a: [2.1, 0, 0, 0], late: 'müddət 29.11, 15 gün gecikir' },
+    { name: 'Kart operatoru', who: '[ödəniş operatoru]', a: [3.4, 0, 0, 0] },
+    { name: 'Reklam və icarə', who: '12 icarəçi', a: [0.9, 0.6, 0.4, 1.3], late: '3 icarəçi 90 gündən çox ödəmir' },
+    { name: 'Digər', who: '', a: [0.3, 0.2, 0.1, 0.6] }] };
+  FIN.ap = { dpo: 31, rows: [
+    { name: 'Enerji təchizatı', who: '[enerji şirkəti]', a: [15.9, 0, 0, 0] },
+    { name: 'Tikinti podratçıları', who: '3 podratçı', a: [8.4, 3.1, 0, 0] },
+    { name: 'Ehtiyat hissələri', who: '9 təchizatçı', a: [4.2, 1.8, 0.6, 0], late: 'Park №4 üçün hissələr: ödəniş tədarükü ləngidir' },
+    { name: 'Xidmətlər', who: '', a: [2.2, 0.4, 0, 0] },
+    { name: 'Digər', who: '', a: [0.9, 0.2, 0.1, 0.2] }] };
+
+  /* əsas göstəricilər: kompüter və telefon eyni mənbədən oxuyur */
+  function cashForecast(delay) {
+    var C = FIN.cash, free = C.accounts.filter(function (a) { return a.free; }).reduce(function (s, a) { return s + a.sum; }, 0), bal = free;
+    return C.weeks.map(function (w, i) {
+      var ev = C.events.filter(function (e) { return delay && e[3] ? e[0] + 4 === i : e[0] === i; });
+      var inn = w[1] + ev.filter(function (e) { return e[2] > 0; }).reduce(function (s, e) { return s + e[2]; }, 0);
+      var out = w[2] - ev.filter(function (e) { return e[2] < 0; }).reduce(function (s, e) { return s + e[2]; }, 0);
+      var start = bal; bal = bal + inn - out;
+      return { w: w[0], start: start, inn: inn, out: out, end: bal, ev: ev.map(function (e) { return { t: e[1], v: e[2], st: !!e[3] }; }) };
+    });
+  }
+  function finHealth() {
+    var F = FIN, M = F.months, Y = M.slice(0, 11);
+    var rev = Y.reduce(function (s, m) { return s + m[1]; }, 0), opx = Y.reduce(function (s, m) { return s + m[2]; }, 0);
+    var plan = F.planRev.slice(0, 11).reduce(function (s, v) { return s + v; }, 0);
+    var cash = F.cash.accounts.reduce(function (s, a) { return s + a.sum; }, 0), free = F.cash.accounts.filter(function (a) { return a.free; }).reduce(function (s, a) { return s + a.sum; }, 0);
+    var runway = Math.round(free / F.cash.burn * 30);
+    var ebM = (rev - opx) * 100 / rev, fb = Math.round(rev * F.farebox * 100 / opx);
+    var ar90 = F.ar.rows.reduce(function (s, r) { return s + r.a[3]; }, 0);
+    var pass = F.pass.slice(0, 11).reduce(function (s, p) { return s + p[0]; }, 0), pass0 = F.pass.slice(0, 11).reduce(function (s, p) { return s + p[1]; }, 0);
+    var f1 = function (x) { return String(x.toFixed(1)).replace('.', ','); };
+    var pct = function (a, b) { return (a >= b ? '▲ ' : '▼ ') + f1(Math.abs(a - b) * 100 / b) + '%'; };
+    return [
+      { id: 'cash', tab: 'cash', k: 'Mövcud nağd pul', v: f1(cash) + ' mln ₼', d: pct(cash, F.cash.prevTotal) + ' keçən ay', good: cash >= F.cash.prevTotal, t: 'sərbəst ' + f1(free) + ' · məqsədli ' + f1(cash - free), s: 'ok' },
+      { id: 'runway', tab: 'cash', k: 'Pul ehtiyatı', v: runway + ' gün', d: 'dövlət ödənişləri dayansa', good: null, t: 'hədəf: 90 gündən çox', s: runway >= 90 ? 'ok' : runway >= 45 ? 'warn' : 'bad' },
+      { id: 'ocf', tab: 'cash', k: 'Əməliyyat pul axını · noyabr', v: (F.ocf[10] >= 0 ? '+' : '') + f1(F.ocf[10]) + ' mln ₼', d: '▼ ' + f1(F.ocf[9] - F.ocf[10]) + ' mln keçən ay', good: false, t: 'səbəb: subsidiya gecikir · il: +' + f1(F.ocf.slice(0, 11).reduce(function (s, v) { return s + v; }, 0)), s: 'warn' },
+      { id: 'rev', tab: 'pl', k: 'Gəlir · 11 ay', v: f1(rev) + ' mln ₼', d: pct(rev, F.prevYear.rev) + ' keçən il', good: true, t: 'plan ' + f1(rev * 100 / plan) + '%', s: rev >= plan ? 'ok' : rev >= plan * 0.97 ? 'warn' : 'bad' },
+      { id: 'ebitda', tab: 'pl', k: 'EBITDA marjası · 11 ay', v: f1(ebM) + '%', d: '▲ ' + f1(ebM - F.prevYear.ebitdaM) + ' bənd keçən il', good: true, t: 'hədəf 6,0% · EBITDA ' + f1(rev - opx) + ' mln', s: ebM >= 6 ? 'ok' : ebM >= 4 ? 'warn' : 'bad' },
+      { id: 'farebox', tab: 'pl', k: 'Bilet gəliri xərcin neçə %-ni örtür', v: fb + '%', d: '▲ ' + (fb - F.prevYear.farebox) + ' bənd keçən il', good: true, t: 'hədəf 60%', s: fb >= 60 ? 'ok' : 'warn' },
+      { id: 'ar', tab: 'debt', k: 'Debitor borc · 90 gündən çox', v: f1(ar90) + ' mln ₼', d: '▲ ' + f1(ar90 - F.ar.prev90) + ' mln keçən ay', good: false, t: 'hədəf: 1,0 mln-dan az', s: ar90 <= 1 ? 'ok' : ar90 <= 1.5 ? 'warn' : 'bad' },
+      { id: 'pass', tab: 'grow', k: 'Sərnişin · 11 ay', v: f1(pass) + ' mln', d: pct(pass, pass0) + ' keçən il', good: pass >= pass0, t: 'gəlir / sərnişin ' + String((rev / pass).toFixed(2)).replace('.', ',') + ' ₼', s: 'ok' }
+    ];
+  }
+  FIN.cashForecast = cashForecast; FIN.health = finHealth;
+
   /* ---------- siqnallar: yalnız sapmalar ---------- */
   var SIGNALS = [
     { id: 's1', dir: 'bus', level: 'red', title: 'Marşrut 12: plan 20 avtobus, fakt 16',
