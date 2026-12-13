@@ -103,9 +103,10 @@
       'IH_Gostericiler', 'IH_Maliyye', 'IH_Layiheler', 'IH_Layihe', 'IH_Tesdiqler', 'IH_Tesdiq'] },
     { id: 'protokol', entry: 'IH_Tapsiriqlar', label: 'Protokollar və icraya nəzarət', screens: ['IH_Tapsiriqlar'] },
     { id: 'tapsiriq', entry: 'Tapsiriqlarim', label: 'Tapşırıqlarım', screens: ['Tapsiriqlarim'] },
+    { id: 'tehl', entry: 'Tehlukesizlik', label: 'Təhlükəsizlik bildirişləri', screens: ['Tehlukesizlik'] },
     { id: 'hr', entry: 'Admin_Muracietler', label: 'HR və admin paneli', screens: ['Admin_Muracietler', 'Admin_Forma', 'HR_Vakansiya', 'Admin_Elan', 'Admin_Qaydalar', 'Admin_Moderasiya', 'Admin_Idxal'] },
     { id: 'reis', entry: 'Reis_Tesdiq', label: 'Rəis təsdiqləri', screens: ['Reis_Tesdiq'] },
-    { id: 'surucu', entry: 'Surucu', label: 'Sürücü kabineti', screens: ['Surucu', 'Tibbi_Yoxlama', 'Surucu_Pozuntu', 'Surucu_Maas', 'Surucu_Etiraz', 'Kiosk'] },
+    { id: 'surucu', entry: 'Surucu', label: 'Operator kabineti (sürücü, maşinist)', screens: ['Surucu', 'Tibbi_Yoxlama', 'Surucu_Pozuntu', 'Surucu_Maas', 'Surucu_Etiraz', 'Kiosk'] },
     { id: 'isci', entry: 'Ana_Isci', label: 'Əməkdaş kabineti', screens: ['Giris', 'Ana_Isci', 'Menyu', 'Bildirisler', 'AI_Komekci', 'Isci_Xeberdarliq', 'Profil', 'Ayarlar_Mexfilik',
       'Mez_Qaliq', 'Mez_Sorgu', 'Muraciet_Tarixce', 'Muracietler', 'Arayis', 'KSETEMM',
       'Isci_Maas', 'Senedler', 'Vezife_Tarixce', 'Gedis_Karti', 'Tibbi_Sigorta', 'Yemekxana', 'Qiymetlendirme', 'Telimler'] },
@@ -117,15 +118,17 @@
   ];
   /* Parol hamı üçün eynidir, çünki nümunədir. Real sistemdə hər işçiyə ayrıca birdəfəlik parol verilir. */
   var ROLES = [
-    { id: 'ih', tabel: '100001', name: '[Ad Soyad]', title: 'İdarə Heyətinin sədri', short: 'Sədr', home: 'Main', homePhone: 'IH_Telefon', grants: ['ih', 'protokol', 'tapsiriq'] },
-    { id: 'muavin', tabel: '100002', name: '[Ad Soyad]', title: 'Sədr müavini · yerüstü nəqliyyat', short: 'Sədr müavini', home: 'Main', homePhone: 'IH_Telefon', grants: ['ih', 'protokol', 'tapsiriq'], curator: 'Yerüstü nəqliyyat (BakuBus, Bakı Taksi)', dir: 'bus' },
-    { id: 'aparat', tabel: '20188', name: 'Günel Həsənova', title: 'İcraya nəzarət və sənədlərlə iş departamenti', short: 'İcraya nəzarət', home: 'IH_Tapsiriqlar', grants: ['protokol'] },
-    { id: 'depo', tabel: '60412', name: 'Tural Məmmədli', title: 'Park №4 direktoru · BakuBus', short: 'Depo direktoru', home: 'Tapsiriqlarim', grants: ['tapsiriq'], exec: 'park4' },
-    { id: 'hr', tabel: '20515', name: 'Aytən Quliyeva', title: 'HR mütəxəssisi', short: 'HR', home: 'Admin_Muracietler', grants: ['hr'] },
-    { id: 'reis', tabel: '30120', name: 'Səbinə Kərimova', title: 'Bölmə rəisi · "Nizami" stansiyası', short: 'Bölmə rəisi', home: 'Reis_Tesdiq', grants: ['reis'] },
-    { id: 'isci', tabel: '30418', name: 'Leyla Hüseynova', title: 'Stansiya növbətçisi', short: 'Əməkdaş', home: 'Ana_Isci', grants: ['isci', 'stansiya', 'komm', 'karyera'] },
-    { id: 'surucu', tabel: '50273', name: 'Elvin Qasımov', title: 'Avtobus sürücüsü · Park №3', short: 'Sürücü', home: 'Surucu', grants: ['surucu'] },
-    { id: 'yeni', tabel: '30577', name: 'Kamran Vəliyev', title: 'Yeni işçi · ilk həftə', short: 'Yeni işçi', home: 'Onboarding', grants: ['yeni', 'komm'] }
+    { id: 'ih', tabel: '100001', name: '[Ad Soyad]', title: 'İdarə Heyətinin sədri', short: 'Sədr', home: 'Main', homePhone: 'IH_Telefon', grants: ['ih', 'protokol', 'tapsiriq', 'tehl'] },
+    { id: 'muavin', tabel: '100002', name: '[Ad Soyad]', title: 'Sədr müavini · yerüstü nəqliyyat', short: 'Sədr müavini', home: 'Main', homePhone: 'IH_Telefon', grants: ['ih', 'protokol', 'tapsiriq', 'tehl'], curator: 'Yerüstü nəqliyyat (BakuBus, Bakı Taksi)', dir: 'bus' },
+    { id: 'aparat', tabel: '20188', name: 'Günel Həsənova', title: 'İcraya nəzarət və sənədlərlə iş departamenti', short: 'İcraya nəzarət', home: 'IH_Tapsiriqlar', grants: ['protokol', 'tehl'] },
+    { id: 'masinist', tabel: '40733', name: 'Orxan Əliyev', title: 'Maşinist · Qırmızı xətt', short: 'Maşinist', home: 'Surucu', grants: ['surucu', 'tehl'], op: 'metro' },
+    { id: 'dispetcer', tabel: '50120', name: 'Rəşad Quliyev', title: 'Növbə dispetçeri · Mərkəzi dispetçer məntəqəsi', short: 'Dispetçer', home: 'Tehlukesizlik', grants: ['tehl'] },
+    { id: 'depo', tabel: '60412', name: 'Tural Məmmədli', title: 'Park №4 direktoru · BakuBus', short: 'Depo direktoru', home: 'Tapsiriqlarim', grants: ['tapsiriq', 'tehl'], exec: 'park4' },
+    { id: 'hr', tabel: '20515', name: 'Aytən Quliyeva', title: 'HR mütəxəssisi', short: 'HR', home: 'Admin_Muracietler', grants: ['hr', 'tehl'] },
+    { id: 'reis', tabel: '30120', name: 'Səbinə Kərimova', title: 'Bölmə rəisi · "Nizami" stansiyası', short: 'Bölmə rəisi', home: 'Reis_Tesdiq', grants: ['reis', 'tehl'] },
+    { id: 'isci', tabel: '30418', name: 'Leyla Hüseynova', title: 'Stansiya növbətçisi', short: 'Əməkdaş', home: 'Ana_Isci', grants: ['isci', 'stansiya', 'komm', 'karyera', 'tehl'] },
+    { id: 'surucu', tabel: '50273', name: 'Elvin Qasımov', title: 'Avtobus sürücüsü · Park №3', short: 'Sürücü', home: 'Surucu', grants: ['surucu', 'tehl'] },
+    { id: 'yeni', tabel: '30577', name: 'Kamran Vəliyev', title: 'Yeni işçi · ilk həftə', short: 'Yeni işçi', home: 'Onboarding', grants: ['yeni', 'komm', 'tehl'] }
   ];
   var PASS = '1234';
   var LOCKED = { hr: { hr: 1 } }; /* HR öz panelini özündən bağlaya bilməz */

@@ -82,6 +82,21 @@
       { name: 'Kilometr əsaslı ödəniş: BakuBus (noyabr)', plan: 11.9, got: 11.4, due: '05.12.2026', late: 0 },
       { name: 'Dövlət investisiya proqramı: tikinti', plan: 46.0, got: 31.5, due: 'rüblük', late: 0 }
     ],
+    /* 2026, mln ₼: aylar üzrə gəlir və OPEX (dekabr: proqnoz) */
+    months: [['Yan', 74.2, 70.8], ['Fev', 70.1, 68.9], ['Mar', 76.4, 71.5], ['Apr', 77.0, 71.9], ['May', 79.3, 72.6], ['İyn', 75.8, 73.4],
+      ['İyl', 73.9, 74.1], ['Avq', 72.6, 73.8], ['Sen', 78.8, 72.2], ['Okt', 80.1, 73.0], ['Noy', 79.5, 72.7], ['Dek*', 81.0, 75.9]],
+    opex: [['Əmək haqqı və sosial ayırmalar', 41, '#1C2740'], ['Enerji: elektrik və yanacaq', 22, '#2B4C9B'], ['Təmir və ehtiyat hissələri', 14, '#D7261E'],
+      ['Xidmətlər və icarə', 9, '#D98E04'], ['İnzibati xərclər', 6, '#0F7C86'], ['Digər', 8, '#8C95A6']],
+    opexByDir: [['Metro', 31.2], ['BakuBus', 34.6], ['Bakı Taksi', 7.1], ['Digər', 1.6]],
+    /* CAPEX 2026: kateqoriya, plan, fakt (mənbələr üzrə) */
+    capex: [
+      { name: 'Hərəkət tərkibi: vaqon və elektrik avtobus', plan: 120.0, src: [36.4, 52.6, 0] },
+      { name: 'Tikinti: stansiya və depo', plan: 145.0, src: [71.8, 26.2, 0] },
+      { name: 'Enerji və infrastruktur', plan: 30.0, src: [12.1, 0, 4.9] },
+      { name: 'Rəqəmsal: MetroM, ödəniş, GPS', plan: 4.0, src: [0, 0, 1.2] }
+    ],
+    capexSrc: [['Dövlət investisiya proqramı', '#1C2740'], ['Kredit (dövlət zəmanəti)', '#2B4C9B'], ['Öz vəsaiti', '#0F7C86']],
+    debt: [['Yan', 3.6], ['Fev', 0], ['Mar', 0.4], ['Apr', 4.1], ['May', 0], ['İyn', 0.4], ['İyl', 3.6], ['Avq', 0], ['Sen', 0.4], ['Okt', 4.1], ['Noy', 0], ['Dek', 4.1]],
     loans: [
       { name: '[Beynəlxalq bank] krediti · dövlət zəmanəti', total: 180.0, drawn: 74.2, left: 105.8, next: '15.01.2027', pay: 3.6 },
       { name: '[Beynəlxalq bank 2] krediti · dövlət zəmanəti', total: 120.0, drawn: 120.0, left: 68.4, next: '28.12.2026', pay: 4.1, soon: true }
@@ -91,7 +106,7 @@
   /* ---------- siqnallar: yalnız sapmalar ---------- */
   var SIGNALS = [
     { id: 's1', dir: 'bus', level: 'red', title: 'Marşrut 12: plan 20 avtobus, fakt 16',
-      text: 'İnterval 2:00 əvəzinə 3:10. Dövlət KPI-ı pozulub, ödəniş itkisi gündə təxminən 2 400 ₼.',
+      text: 'İnterval 2:00 əvəzinə 3:10. KPI pozulub, ödəniş itkisi gündə təxminən 2 400 ₼.',
       cause: 'Park №4-də 34 avtobus təmirdədir (depolar üzrə orta 21), ehtiyat hissəsi tədarükü gecikir.',
       exec: 'park4', curator: 'Yerüstü nəqliyyat', link: 'IH_Gostericiler.dc.html',
       fixed: { title: 'Marşrut 12: 18 avtobus xətdədir', text: '2 avtobus xəttə qaytarılıb. İnterval 2:20-yə düşüb.' } },
@@ -136,9 +151,18 @@
       approvals: [
         { id: 'A-1', title: 'Park №4 üçün təcili ehtiyat hissəsi alışı', sum: '86 400 ₼', from: 'Təchizat zəncirinin idarə olunması departamenti', why: 'Marşrut 12-də KPI pozulub. Hissələr gəlsə, 6 avtobus 3 gün ərzində xəttə qayıdır.', curator: 'Yerüstü nəqliyyat', state: null },
         { id: 'A-2', title: 'Depo tikintisi: podratçıya əlavə iş üçün ödəniş', sum: '1,2 mln ₼', from: 'Strateji inkişaf departamenti', why: 'Layihədə nəzərdə tutulmayan qrunt suyu izolyasiyası. Texniki nəzarətin rəyi əlavə olunub.', curator: 'İnkişaf və layihələr', state: null },
-        { id: 'A-3', title: 'Yeni stansiya: "Tunel işləri" mərhələsinə keçid', sum: 'mərhələ büdcəsi 14,6 mln ₼', from: 'Strateji inkişaf departamenti', why: 'Əvvəlki mərhələ 100% icra olunub, texniki nəzarət təsdiqləyib.', curator: 'İnkişaf və layihələr', state: null }
+        { id: 'A-3', title: 'Yeni stansiya: "Eskalator və liftlər" mərhələsinin başlanması', sum: 'mərhələ büdcəsi 14,6 mln ₼', from: 'Strateji inkişaf departamenti', why: 'Tunel işləri 100% icra olunub, texniki nəzarət təsdiqləyib. Avadanlığın sifarişi 4 ay çəkir.', curator: 'İnkişaf və layihələr', state: null }
       ],
-      log: []
+      log: [],
+      alerts: [
+        { id: 'TB-903', dir: 'bus', level: 'amber', place: 'BakuBus · Marşrut 65 · Koroğlu dairəsi', title: 'Yolda tıxac: avtobuslar 10–12 dəqiqə gecikir', owner: 'Park №3 · hərəkət xidməti', status: 'new',
+          steps: [{ who: 'Dispetçer', at: '08:31', text: 'Qəza səbəbindən Koroğlu dairəsində hərəkət məhdudlaşıb. Marşrut 65 gecikir.' }] },
+        { id: 'TB-901', dir: 'metro', level: 'red', place: 'Metro · Qırmızı xətt · "28 May"', title: 'Qatar №214: qapı bağlanmır', owner: 'Hərəkət tərkibi xidməti', status: 'work',
+          steps: [{ who: 'Dispetçer', at: '07:52', text: 'Qatar №214-də 3-cü vaqonun qapısı bağlanmır. Qatar perrondadır.' }, { who: 'Hərəkət tərkibi xidməti', at: '08:05', text: 'Qatar xətdən çıxarıldı, ehtiyat qatar buraxıldı. Qapı mexanizmi depoda yoxlanılır.' }] },
+        { id: 'TB-900', dir: 'metro', level: 'amber', place: 'Metro · Bakmil deposu', title: 'Şəbəkə itdi: switch sıradan çıxıb', owner: 'İT xidməti', status: 'done',
+          steps: [{ who: 'Dispetçer', at: '06:40', text: 'Depoda şəbəkə yoxdur, qrafik ekranları işləmir.' }, { who: 'İT xidməti', at: '07:10', text: 'Switch dəyişdirilir.' }, { who: 'İT xidməti', at: '07:25', text: 'Switch dəyişdirildi, şəbəkə bərpa olundu. Aradan qaldırıldı.' }] }
+      ],
+      alertSeq: 903
     };
   }
 
@@ -158,10 +182,10 @@
   var PROJECTS = [
     { id: 'p1', name: 'Yeni stansiya · Bənövşəyi xətt', cat: 'Stansiya', type: 'Yeni tikinti', dir: 'metro', budget: 98.4, spent: 61.2, plan: 70, fact: 64, start: '03.2024', end: '12.2027', owner: 'Strateji inkişaf departamenti', contractor: '"Podratçı" MMC',
       funding: [{ src: 'Dövlət investisiya proqramı', sum: 58.4 }, { src: '[Beynəlxalq bank] krediti', sum: 40.0 }],
-      stages: [['Layihələndirmə', 6, 100, true], ['Qazıntı və fundament', 18, 100, true], ['Tunel işləri', 24, 80, false], ['Stansiya konstruksiyası', 20, 60, false], ['Elektrik və siqnalizasiya', 14, 20, false], ['Eskalator və liftlər', 8, 0, false], ['Daxili bəzək', 6, 0, false], ['Sınaq və istismara verilmə', 4, 0, false]] },
+      stages: [['Layihələndirmə', 6, 100, true], ['Qazıntı və fundament', 18, 100, true], ['Tunel işləri', 24, 100, true], ['Stansiya konstruksiyası', 20, 70, false, 85], ['Elektrik və siqnalizasiya', 14, 20, false, 30], ['Eskalator və liftlər', 8, 0, false, 10], ['Daxili bəzək', 6, 0, false], ['Sınaq və istismara verilmə', 4, 0, false]] },
     { id: 'p2', name: 'Depo tikintisi', cat: 'Depo', type: 'Yeni tikinti', dir: 'metro', budget: 64.0, spent: 33.1, plan: 58, fact: 49, start: '06.2025', end: '09.2027', owner: 'Strateji inkişaf departamenti', contractor: '"Podratçı - 2" MMC',
       funding: [{ src: 'Dövlət investisiya proqramı', sum: 64.0 }],
-      stages: [['Sahənin hazırlanması', 5, 100, true], ['Fundament', 15, 100, true], ['Karkas', 25, 90, true], ['Dam örtüyü', 10, 20, false], ['Yollar və dönmə qurğuları', 20, 30, false], ['Mühəndis şəbəkələri', 15, 10, false], ['Avadanlıq', 10, 0, false]] },
+      stages: [['Sahənin hazırlanması', 5, 100, true], ['Fundament', 15, 100, true], ['Karkas', 25, 78, true, 90], ['Dam örtüyü', 10, 20, false, 50], ['Yollar və dönmə qurğuları', 20, 30, false, 35], ['Mühəndis şəbəkələri', 15, 10, false, 25], ['Avadanlıq', 10, 0, false]] },
     { id: 'p3', name: 'Vaqon parkının yenilənməsi', cat: 'Hərəkət tərkibi', type: 'Satınalma', dir: 'metro', budget: 210.0, spent: 48.0, plan: 25, fact: 23, start: '01.2026', end: '12.2029', owner: 'Təchizat zəncirinin idarə olunması departamenti', contractor: '[İstehsalçı]',
       funding: [{ src: 'Dövlət investisiya proqramı', sum: 90.0 }, { src: '[Beynəlxalq bank 2] krediti', sum: 120.0 }],
       stages: [['Tender', 10, 100, true], ['Müqavilə', 5, 100, true], ['1-ci partiya (36 vaqon)', 30, 30, false], ['2-ci partiya', 30, 0, false], ['3-cü partiya', 25, 0, false]] },
@@ -170,7 +194,7 @@
       stages: [['Avtobusların alınması', 60, 100, true], ['Enerji doldurma stansiyaları', 30, 50, false], ['Sürücülərin təlimi', 10, 70, false]] },
     { id: 'p5', name: 'Tramvay xətti: texniki-iqtisadi əsaslandırma', cat: 'Araşdırma', type: 'Araşdırma', dir: 'tram', budget: 2.4, spent: 0.9, plan: 40, fact: 38, start: '07.2026', end: '06.2027', owner: 'Strateji inkişaf departamenti', contractor: '[Məsləhətçi şirkət]',
       funding: [{ src: 'Öz vəsaiti', sum: 2.4 }],
-      stages: [['Sərnişin axını araşdırması', 30, 100, true], ['Marşrut variantları', 30, 40, false], ['Maliyyə modeli', 25, 0, false], ['Yekun hesabat', 15, 0, false]] },
+      stages: [['Sərnişin axını araşdırması', 30, 100, true], ['Marşrut variantları', 30, 27, false, 33], ['Maliyyə modeli', 25, 0, false], ['Yekun hesabat', 15, 0, false]] },
     { id: 'p6', name: 'Kanat yolu: texniki-iqtisadi əsaslandırma', cat: 'Araşdırma', type: 'Araşdırma', dir: 'cable', budget: 1.1, spent: 0.2, plan: 15, fact: 15, start: '10.2026', end: '05.2027', owner: 'Strateji inkişaf departamenti', contractor: '[Məsləhətçi şirkət]',
       funding: [{ src: 'Öz vəsaiti', sum: 1.1 }],
       stages: [['Yer seçimi', 25, 60, false], ['Texniki həll', 35, 0, false], ['Maliyyə modeli', 25, 0, false], ['Yekun hesabat', 15, 0, false]] },
@@ -178,6 +202,10 @@
       funding: [{ src: 'Öz vəsaiti', sum: 0.6 }],
       stages: [['Analiz və tələblər', 10, 100, true], ['Vizyon demosu', 10, 100, true], ['Pilot: 2–3 axın (APK)', 20, 0, false], ['Kadr və maaş sistemlərinə inteqrasiya', 25, 0, false], ['Bütün istiqamətlərə yayılma', 25, 0, false], ['Dəstək və inkişaf', 10, 0, false]] }
   ];
+  /* ümumi icra faizi həmişə mərhələlərdən hesablanır: Σ(çəki × tamamlanma) */
+  PROJECTS.forEach(function (p) {
+    p.fact = Math.round(p.stages.reduce(function (a, st) { return a + st[1] * st[2] / 100; }, 0));
+  });
   var PHOTOS = {
     p1: [['Tamamlanmış', '28.11.2026', 'Tunel: 2-ci hissə'], ['İcrada', '05.12.2026', 'Stansiya zalı, karkas'], ['İcrada', '09.12.2026', 'Perron'], ['İlkin', '14.03.2024', 'Tikinti sahəsi']],
     p2: [['İcrada', '10.12.2026', 'Dam örtüyü'], ['İcrada', '02.12.2026', 'Karkas'], ['Tamamlanmış', '15.10.2026', 'Fundament'], ['İlkin', '10.06.2025', 'Sahə']]
@@ -275,6 +303,16 @@
     project: function (id) { return PROJECTS.filter(function (p) { return p.id === id; })[0]; },
     projects: function (dir) { return PROJECTS.filter(function (p) { return !dir || dir === 'all' || p.dir === dir || p.dir === 'all'; }); },
     boardLog: function () { return B().log; },
+    alerts: function () { var b = B(); if (!b.alerts) { mutate(function (x) { var d = seedBoard(); x.alerts = d.alerts; x.alertSeq = d.alertSeq; }); b = B(); } return b.alerts; },
+    alertAdd: function (a) {
+      var id;
+      mutate(function (b) { b.alertSeq = (b.alertSeq || 903) + 1; id = 'TB-' + b.alertSeq;
+        b.alerts.unshift({ id: id, dir: a.dir, level: a.level || 'amber', place: a.place, title: a.title, owner: a.owner, status: 'new', steps: [{ who: 'Dispetçer', at: DB.hhmm(), text: a.text }] }); });
+      return id;
+    },
+    alertStep: function (id, who, text, close) {
+      mutate(function (b) { b.alerts.forEach(function (a) { if (a.id === id) { a.steps.push({ who: who, at: DB.hhmm(), text: text }); a.status = close ? 'done' : 'work'; } }); });
+    },
     currentProject: function () { return B().proj || 'p1'; },
     setProject: function (id) { mutate(function (b) { b.proj = id; }); }
   };
