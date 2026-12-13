@@ -9,10 +9,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
+/* Visby CF: layihənin əsas şrifti. 400 çəkisi yoxdur, Medium işlədilir. ₼ və ▲▼ işarələri Inter-dən gəlir */
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-Thin.woff2) format('woff2'); font-weight: 200; font-style: normal; font-display: swap; }
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-Light.woff2) format('woff2'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-Medium.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-Medium.woff2) format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-DemiBold.woff2) format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-Bold.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-ExtraBold.woff2) format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-Heavy.woff2) format('woff2'); font-weight: 900; font-style: normal; font-display: swap; }
 html, body { margin: 0; padding: 0; }
-body { font-family: Inter, system-ui, sans-serif; color: #1C2740; -webkit-text-size-adjust: 100%; }
+body { font-family: VisbyCF, Inter, system-ui, sans-serif; color: #1C2740; -webkit-text-size-adjust: 100%; }
 a { color: inherit; text-decoration: none; }
-input, textarea, button { font-family: Inter, system-ui, sans-serif; }
+input, textarea, button { font-family: VisbyCF, Inter, system-ui, sans-serif; }
 #stage { min-height: 100vh; }
 #box { position: relative; overflow: hidden; }
 #box > .inner { transform-origin: top left; }
@@ -38,7 +47,7 @@ body.is-landing { background: #F4F5F7; }
 .lc span { font-size: 14px; color: #5B6475; line-height: 1.45; }
 .lnote { margin: 0; font-size: 13px; color: #5B6475; }
 .lreset { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.lreset button { min-height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CFDA; background: #FFFFFF; color: #1C2740; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer; }
+.lreset button { min-height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CFDA; background: #FFFFFF; color: #1C2740; font: 600 13px VisbyCF, Inter, system-ui, sans-serif; cursor: pointer; }
 .lreset button:hover { border-color: #D7261E; color: #D7261E; }
 .lreset span { font-size: 12px; color: #5B6475; max-width: 560px; line-height: 1.45; }
 #nojs { padding: 40px; font-size: 16px; }
@@ -56,7 +65,7 @@ body.is-wide-phone #stage { padding-top: 52px; }
 #sess .sn { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; overflow: hidden; }
 #sess .sn strong { overflow: hidden; text-overflow: ellipsis; }
 #sess .sn span { font-size: 11px; font-weight: 700; color: #FF9C95; text-transform: uppercase; letter-spacing: .04em; }
-#sess button { flex: none; min-height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.28); background: transparent; color: #FFFFFF; font: 600 12px Inter, system-ui, sans-serif; cursor: pointer; }
+#sess button { flex: none; min-height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.28); background: transparent; color: #FFFFFF; font: 600 12px VisbyCF, Inter, system-ui, sans-serif; cursor: pointer; }
 #sess button:hover, #sess button[aria-expanded="true"] { background: rgba(255,255,255,.12); }
 #sess button:focus-visible, .acard a:focus-visible, .acard button:focus-visible, .acard input:focus-visible { outline: 2px solid #D7261E; outline-offset: 2px; }
 .sdrop { position: absolute; top: 48px; right: 8px; width: min(360px, calc(100vw - 16px)); box-sizing: border-box; background: #FFFFFF; color: #1C2740; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.3); padding: 12px; display: flex; flex-direction: column; gap: 2px; }
@@ -86,14 +95,14 @@ body.is-denied .acard { box-shadow: 0 1px 3px rgba(28,39,64,.1); }
 .acard label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5B6475; }
 .acard input { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid #C9CFDA; font-size: 17px; color: #1C2740; background: #FFFFFF; }
 .aerr { margin: 0; padding: 10px 12px; border-radius: 10px; background: #FDECEB; color: #9E1712; font-size: 13px; font-weight: 600; }
-.abtn { min-height: 50px; border-radius: 12px; border: none; background: #D7261E; color: #FFFFFF; font: 700 16px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.abtn { min-height: 50px; border-radius: 12px; border: none; background: #D7261E; color: #FFFFFF; font: 700 16px VisbyCF, Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .abtn:hover { background: #B81F18; }
-.abtn2 { min-height: 46px; border-radius: 12px; border: 1px solid #C9CFDA; background: #FFFFFF; color: #1C2740; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.abtn2 { min-height: 46px; border-radius: 12px; border: 1px solid #C9CFDA; background: #FFFFFF; color: #1C2740; font: 600 14px VisbyCF, Inter, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .atext { margin: 0; font-size: 15px; line-height: 1.5; color: #1C2740; }
 .anote { margin: 0; font-size: 12px; line-height: 1.5; color: #5B6475; }
 .asamp { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid #E6E8EC; }
 .asamp > p:first-child { margin: 0 0 2px; font-size: 12px; font-weight: 700; color: #5B6475; text-transform: uppercase; letter-spacing: .04em; }
-.arow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 12px; border: 1px solid #E6E8EC; background: #F8F9FB; text-align: left; cursor: pointer; font-family: Inter, system-ui, sans-serif; color: #1C2740; }
+.arow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 12px; border: 1px solid #E6E8EC; background: #F8F9FB; text-align: left; cursor: pointer; font-family: VisbyCF, Inter, system-ui, sans-serif; color: #1C2740; }
 .arow:hover { border-color: #D7261E; }
 .ar1 { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ar1 strong { font-size: 14px; }

@@ -9,8 +9,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
 <style>
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-Thin.woff2) format('woff2'); font-weight: 200; font-style: normal; font-display: swap; }
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-Light.woff2) format('woff2'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-Medium.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-Medium.woff2) format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-DemiBold.woff2) format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-Bold.woff2) format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-ExtraBold.woff2) format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: VisbyCF; src: url(fonts/VisbyCF-Heavy.woff2) format('woff2'); font-weight: 900; font-style: normal; font-display: swap; }
 /* slaydların öz üslubu (deck/deck.css) */
-body { font-family: 'Inter', Arial, sans-serif; color: #1C2740; }
+body { font-family: VisbyCF, 'Inter', Arial, sans-serif; color: #1C2740; }
 section { padding: 128px; background: #F7F6F3; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px; }
 section.dark { background: #1C2740; color: #F7F6F3; }
 section.accent { background: #D7261E; color: #FFF8F6; justify-content: center; }
@@ -48,13 +56,13 @@ html, body { margin: 0; height: 100%; background: #0E1424; overflow: hidden; }
 #deck p { margin: 0; }
 aside.notes { display: none; }
 body.show-notes aside.notes { display: block; position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 128px; background: rgba(14,20,36,.94); color: #F7F6F3; font-size: 26px; line-height: 1.45; z-index: 5; }
-#bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); font: 600 14px Inter, Arial, sans-serif; color: #C9CFDA; opacity: 0; transition: opacity .25s; z-index: 10; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); font: 600 14px VisbyCF, Inter, Arial, sans-serif; color: #C9CFDA; opacity: 0; transition: opacity .25s; z-index: 10; }
 body.ui #bar, #bar:hover { opacity: 1; }
 #bar button, #bar a { min-height: 40px; min-width: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: rgba(14,20,36,.85); color: #F7F6F3; font: inherit; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 #bar button:focus-visible, #bar a:focus-visible { outline: 2px solid #FF9C95; outline-offset: 2px; }
 #count { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
 #progress { position: fixed; left: 0; top: 0; height: 3px; background: #D7261E; transition: width .3s; z-index: 10; }
-#rotate { display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; background: rgba(14,20,36,.9); color: #F7F6F3; font: 600 13px Inter, Arial, sans-serif; z-index: 10; white-space: nowrap; }
+#rotate { display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; background: rgba(14,20,36,.9); color: #F7F6F3; font: 600 13px VisbyCF, Inter, Arial, sans-serif; z-index: 10; white-space: nowrap; }
 @media (orientation: portrait) and (max-width: 700px) { #rotate { display: block; } }
 @media (prefers-reduced-motion: reduce) { .rise { animation: none !important; } }
 @media print {
