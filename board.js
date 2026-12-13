@@ -93,7 +93,7 @@
       { name: 'Hərəkət tərkibi: vaqon və elektrik avtobus', plan: 120.0, src: [36.4, 52.6, 0] },
       { name: 'Tikinti: stansiya və depo', plan: 145.0, src: [71.8, 26.2, 0] },
       { name: 'Enerji və infrastruktur', plan: 30.0, src: [12.1, 0, 4.9] },
-      { name: 'Rəqəmsal: MetroM, ödəniş, GPS', plan: 4.0, src: [0, 0, 1.2] }
+      { name: 'Rəqəmsal: GPS, kamera, ödəniş sistemi', plan: 4.0, src: [0, 0, 1.2] }
     ],
     capexSrc: [['Dövlət investisiya proqramı', '#12436D'], ['Kredit (dövlət zəmanəti)', '#28A197'], ['Öz vəsaiti', '#801650']],
     debt: [['Yan', 3.6], ['Fev', 0], ['Mar', 0.4], ['Apr', 4.1], ['May', 0], ['İyn', 0.4], ['İyl', 3.6], ['Avq', 0], ['Sen', 0.4], ['Okt', 4.1], ['Noy', 0], ['Dek', 4.1]],
@@ -281,9 +281,9 @@
     { id: 'p6', name: 'Kanat yolu: texniki-iqtisadi əsaslandırma', cat: 'Araşdırma', type: 'Araşdırma', dir: 'cable', budget: 1.1, spent: 0.2, plan: 15, fact: 15, start: '10.2026', end: '05.2027', owner: 'Strateji inkişaf departamenti', contractor: '[Məsləhətçi şirkət]',
       funding: [{ src: 'Öz vəsaiti', sum: 1.1 }],
       stages: [['Yer seçimi', 25, 60, false], ['Texniki həll', 35, 0, false], ['Maliyyə modeli', 25, 0, false], ['Yekun hesabat', 15, 0, false]] },
-    { id: 'p7', name: 'MetroM rəqəmsal platforması', cat: 'Rəqəmsal', type: 'Rəqəmsal layihə', dir: 'all', budget: 0.6, spent: 0.02, plan: 15, fact: 18, start: '12.2026', end: '12.2027', owner: 'Strateji inkişaf departamenti', contractor: 'daxili komanda',
-      funding: [{ src: 'Öz vəsaiti', sum: 0.6 }],
-      stages: [['Analiz və tələblər', 10, 100, true], ['Vizyon demosu', 10, 100, true], ['Pilot: 2–3 axın (APK)', 20, 0, false], ['Kadr və maaş sistemlərinə inteqrasiya', 25, 0, false], ['Bütün istiqamətlərə yayılma', 25, 0, false], ['Dəstək və inkişaf', 10, 0, false]] }
+    { id: 'p7', name: 'Avtobuslarda GPS və ağıllı kamera sistemi', cat: 'Rəqəmsal', type: 'Rəqəmsal layihə', dir: 'bus', budget: 3.4, spent: 1.3, plan: 45, fact: 42, start: '04.2026', end: '06.2027', owner: 'BakuBus · İT xidməti', contractor: '[İnteqrator şirkət]',
+      funding: [{ src: 'Dövlət investisiya proqramı', sum: 2.0 }, { src: 'Öz vəsaiti', sum: 1.4 }],
+      stages: [['Texniki tapşırıq və tender', 10, 100, true], ['Pilot: 50 avtobus', 20, 100, true], ['Park №3 və №4: quraşdırma', 30, 40, false, 50], ['Qalan parklar', 30, 0, false], ['Mərkəzi monitorinq və [kamera sistemi] inteqrasiyası', 10, 0, false]] }
   ];
   /* ümumi icra faizi həmişə mərhələlərdən hesablanır: Σ(çəki × tamamlanma) */
   PROJECTS.forEach(function (p) {
