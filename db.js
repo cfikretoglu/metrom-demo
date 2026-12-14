@@ -229,6 +229,9 @@
     role: roleById, sectionOf: sectionOf, matrix: matrix,
     isLocked: function (roleId, secId) { return !!(LOCKED[roleId] && LOCKED[roleId][secId]); },
     session: function () { return data.session ? roleById(data.session) : null; },
+    /* təqdimat rejimində "kimin gözü ilə" baxıldığı (rol seçimi düyməsi yazır); giriş edilibsə session üstündür */
+    setDemoAs: function (id) { try { if (id) sessionStorage.setItem('demoAs', id); else sessionStorage.removeItem('demoAs'); } catch (e) {} },
+    demoAs: function () { var id = null; try { id = sessionStorage.getItem('demoAs'); } catch (e) {} return id ? roleById(id) : null; },
     login: function (tabel, pass) {
       tabel = String(tabel || '').replace(/\D/g, '');
       var r = null;

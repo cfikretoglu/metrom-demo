@@ -315,6 +315,7 @@
   }
   function show() {
     var name = current(), r = sess();
+    if (typeof syncDemo === 'function' && STEPS) syncDemo(name);
     var bar = r ? h(SessBar, { key: 'sb-' + name + '-' + Date.now() }) : null;
     if (name === 'Daxil' || (name && r && !DBX().can(name))) {
       styleTag.textContent = '';
@@ -322,6 +323,7 @@
       if (name === 'Daxil') { document.title = 'Giriş · MetroM'; render(h('div', { id: 'wrap' }, bar, h(Auth)), stage); setBody('is-auth'); }
       else { DBX().deny(name); document.title = 'Bağlıdır · MetroM'; render(h('div', { id: 'wrap' }, bar, h(Denied, { name: name })), stage); setBody('is-auth is-denied'); }
       window.scrollTo(0, 0);
+      if (typeof renderDemo === 'function' && dnBox) renderDemo();
       return;
     }
     styleTag.textContent = name ? SCREENS[name].css : '';
@@ -338,6 +340,7 @@
     layout(name);
     watchSize(name);
     window.scrollTo(0, 0);
+    if (typeof renderDemo === 'function' && dnBox) renderDemo();
   }
   /* Naviqasiya: hər keçid tarixçəyə yazılır, "Geri" və "Bağla" əvvəlki ekrana qaytarır */
   function depth() { return (history.state && history.state.mdepth) || 0; }
@@ -455,6 +458,108 @@
         h('div', { class: 'gs-list' }, kids),
         h('div', { class: 'gs-foot' }, h('span', { class: 'gs-keys' }, '↑ ↓ seçmək · Enter açmaq · Esc bağlamaq'), h('button', { type: 'button', class: 'gs-x', onClick: function () { self.setState({ open: false }); } }, 'Bağla'))));
   };
+
+  /* Demo naviqasiyası (təqdimat rejimi): istənilən ekrandan istənilən rola və ssenariyə keçid.
+     Rolla giriş edəndə görünmür: real tətbiqdə işçi başqa rola keçə bilməz. */
+  var STEPS = [
+    { g: 'İdarə Heyəti', r: 'ih', t: 'Sədr · İdarə Heyəti paneli', s: 'Bu gün, göstəricilər, maliyyə, layihələr', n: 'Main', np: 'IH_Telefon' },
+    { g: 'İdarə Heyəti', r: 'ih', t: 'Sədr · telefonda', s: 'Eyni panel telefon görünüşündə', n: 'IH_Telefon', desk: true },
+    { g: 'İdarə Heyəti', t: 'Əməliyyat mərkəzi · TV', s: 'Metro, BakuBus, Bakı Taksi canlı lövhədə', n: 'Emeliyyat_Merkezi' },
+    { g: 'İdarə Heyəti', r: 'aparat', s: 'Protokol tapşırıqları və icraya nəzarət', n: 'IH_Tapsiriqlar' },
+    { g: 'Rəhbərlər', r: 'depo', s: 'İdarə Heyətinin tapşırığını alır, hesabat verir', n: 'Tapsiriqlarim' },
+    { g: 'Rəhbərlər', r: 'reis', s: 'İşçilərin sorğularını təsdiqləyir', n: 'Reis_Tesdiq' },
+    { g: 'Əməkdaşlar', r: 'isci', s: 'Məzuniyyət, maaş, müraciət, xəbərlər, chat', n: 'Ana_Isci' },
+    { g: 'Əməkdaşlar', r: 'yeni', s: 'İlk həftə: tanışlıq, təlimlər, bələdçi', n: 'Onboarding' },
+    { g: 'Nəqliyyat operatorları', r: 'surucu', s: 'Cərimənin izahı, sübut, etiraz', n: 'Surucu' },
+    { g: 'Nəqliyyat operatorları', r: 'masinist', s: 'Operator kabineti · Metro', n: 'Surucu' },
+    { g: 'Vəzifə ailələri', r: 'texnik', s: 'İş sifarişi: qəbul, foto, bağlama', n: 'Texnik' },
+    { g: 'Vəzifə ailələri', r: 'muhendis', s: 'Mərhələ faktı və sahədən foto', n: 'Muhendis' },
+    { g: 'Vəzifə ailələri', r: 'muhafize', s: 'Patrul və hadisə qeydi', n: 'Muhafize' },
+    { g: 'Vəzifə ailələri', r: 'dispetcer', s: 'Təhlükəsizlik bildirişləri və xatırlatma', n: 'Tehlukesizlik' },
+    { g: 'HR və admin paneli', r: 'hr', s: 'Müraciətlər, elanlar, vakansiyalar', n: 'Admin_Muracietler' },
+    { g: 'HR və admin paneli', t: 'Əməkdaşlar: vəzifə ailələri', s: '7 ailə, səviyyələr, demo personajları', n: 'Admin_Emekdaslar' }
+  ];
+  function stepList() {
+    var ph = isPhoneDevice(), D = DBX();
+    return STEPS.filter(function (x) { return !(ph && x.desk) && SCREENS[(ph && x.np) || x.n]; }).map(function (x) {
+      var ro = x.r && D && D.ROLES ? D.ROLES.filter(function (y) { return y.id === x.r; })[0] : null;
+      return { g: x.g, r: x.r || '', n: (ph && x.np) || x.n, t: x.t || (ro ? ro.name + ' · ' + ro.short : x.n), s: x.s, key: x.n + '/' + (x.r || '') + '/' + (x.t || '') };
+    });
+  }
+  function demoGet() { try { return sessionStorage.getItem('demoStep') || ''; } catch (e) { return ''; } }
+  function demoSet(k) { try { sessionStorage.setItem('demoStep', k); } catch (e) {} }
+  function curStep(L) {
+    var n = current(), k = demoGet(), byKey = L.filter(function (x) { return x.key === k; })[0];
+    var exact = L.filter(function (x) { return x.n === n; });
+    if (exact.length) return (byKey && byKey.n === n) ? byKey : exact[0];
+    if (byKey) return byKey;
+    return null;
+  }
+  /* başqa yolla (rol seçimi, link) açılan ekran üçün "kimin gözü ilə" yaddaşını yeniləyir */
+  var lastShown = null;
+  function syncDemo(n) {
+    if (!n || sess()) { lastShown = n || ''; return; }
+    var L = stepList(), k = demoGet(), byKey = L.filter(function (x) { return x.key === k; })[0];
+    var from = lastShown; lastShown = n;
+    if (byKey && (byKey.n === n || (from && from !== 'Telefon'))) return;
+    var ex = L.filter(function (x) { return x.n === n; })[0];
+    if (ex) { demoSet(ex.key); if (DBX() && DBX().setDemoAs) DBX().setDemoAs(ex.r || null); }
+  }
+  function DemoNav() { PComponent.call(this); this.state = { open: false }; }
+  DemoNav.prototype = Object.create(PComponent.prototype);
+  DemoNav.prototype.componentDidMount = function () {
+    var self = this;
+    this.onKey = function (e) { if (self.state.open && (e.key || '') === 'Escape') self.setState({ open: false }); };
+    window.addEventListener('keydown', this.onKey);
+  };
+  DemoNav.prototype.render = function () {
+    var self = this, n = current();
+    if (sess() || !n || n === 'Daxil') return null;
+    var L = stepList(), cur = curStep(L), i = cur ? L.indexOf(cur) : -1, ph = isPhoneDevice();
+    var open = function (x) {
+      demoSet(x.key);
+      if (DBX() && DBX().setDemoAs) DBX().setDemoAs(x.r || null);
+      self.setState({ open: false });
+      if (x.n === current()) show(); else go(x.n);
+    };
+    var prev = L[(i <= 0 ? L.length : i) - 1], next = L[(i + 1) % L.length];
+    var who = cur ? cur.t : 'Rollar və ssenarilər';
+    var ICO = h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+      h('circle', { cx: 9, cy: 8, r: 3.2 }), h('path', { d: 'M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5' }), h('circle', { cx: 17, cy: 9, r: 2.4 }), h('path', { d: 'M16.5 14c2.4.2 4 1.7 4.5 4.5' }));
+    var pill = ph
+      ? h('button', { type: 'button', class: 'dn-fab', 'aria-label': 'Rollar və ssenarilər', 'aria-expanded': this.state.open ? 'true' : 'false', onClick: function () { self.setState({ open: !self.state.open }); } }, ICO)
+      : h('div', { class: 'dn-pill' },
+          h('button', { type: 'button', class: 'dn-arr', 'aria-label': 'Əvvəlki ssenari: ' + prev.t, onClick: function () { open(prev); } }, '‹'),
+          h('button', { type: 'button', class: 'dn-main', 'aria-expanded': this.state.open ? 'true' : 'false', onClick: function () { self.setState({ open: !self.state.open }); } }, ICO,
+            h('span', { class: 'dn-lbl' }, h('span', { class: 'dn-k' }, 'Baxırsınız'), h('span', { class: 'dn-who' }, who))),
+          h('button', { type: 'button', class: 'dn-arr', 'aria-label': 'Növbəti ssenari: ' + next.t, onClick: function () { open(next); } }, '›'));
+    if (!this.state.open) return pill;
+    var groups = [], by = {};
+    L.forEach(function (x) { if (!by[x.g]) { by[x.g] = []; groups.push(x.g); } by[x.g].push(x); });
+    var rows = [];
+    groups.forEach(function (g) {
+      rows.push(h('div', { class: 'dn-g' }, g));
+      by[g].forEach(function (x) {
+        var on = cur && x.key === cur.key;
+        rows.push(h('button', { type: 'button', class: 'dn-r' + (on ? ' on' : ''), 'aria-current': on ? 'true' : null, onClick: function () { open(x); } },
+          h('span', { class: 'dn-t' }, x.t), h('span', { class: 'dn-s' }, x.s)));
+      });
+    });
+    var ih = L[0];
+    return h('div', null, pill,
+      h('div', { class: 'dn-wrap', onClick: function (e) { if (e.target === e.currentTarget) self.setState({ open: false }); } },
+        h('div', { class: 'dn-panel', role: 'dialog', 'aria-label': 'Rollar və ssenarilər' },
+          h('div', { class: 'dn-head' }, h('strong', null, 'Rollar və ssenarilər'), h('button', { type: 'button', class: 'dn-x', onClick: function () { self.setState({ open: false }); } }, 'Bağla')),
+          h('button', { type: 'button', class: 'dn-ih', onClick: function () { open(ih); } }, '‹ İdarə Heyəti panelinə qayıt'),
+          h('div', { class: 'dn-nav' },
+            h('button', { type: 'button', onClick: function () { open(prev); } }, '‹ Əvvəlki'),
+            h('span', null, i >= 0 ? (i + 1) + ' / ' + L.length : L.length + ' ssenari'),
+            h('button', { type: 'button', onClick: function () { open(next); } }, 'Növbəti ›')),
+          h('div', { class: 'dn-list' }, rows),
+          h('div', { class: 'dn-foot' }, 'Təqdimat rejimi: bütün rollar açıqdır. Rolla giriş edəndə hər kəs yalnız öz bölmələrini görür. Ad və rəqəmlər nümunədir.'))));
+  };
+  var dnBox = document.createElement('div'); dnBox.id = 'demonav'; document.body.appendChild(dnBox);
+  function renderDemo() { render(null, dnBox); render(h(DemoNav), dnBox); }
   var gsBox = document.createElement('div'); gsBox.id = 'gsearch'; document.body.appendChild(gsBox);
   render(h(GSearch), gsBox);
   show();
