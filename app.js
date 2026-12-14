@@ -385,7 +385,7 @@
     var cur = current(), ph = !!(cur && SCREENS[cur] && SCREENS[cur].phone); /* telefonda nəticə telefon ekranına aparır */
     var T = ph ? { task: 'Tapsiriqlarim', proj: 'IH_TelLayihe', appr: 'IH_Tesdiq', alert: 'IH_TelTehlukesizlik', sig: 'IH_Telefon' } : { task: 'IH_Tapsiriqlar', proj: 'IH_Layihe', appr: 'IH_Tesdiqler', alert: 'IH_Tehlukesizlik', sig: 'Main' };
     var taskJump = function (q) { gsJump(T.task, ph ? { q: q, tab: 'ctrl', tf: 'all' } : { tq: q }); };
-    (ph ? [['Bu gün', 'IH_Telefon'], ['Maliyyə', 'IH_TelMaliyye'], ['Layihələr', 'IH_TelLayiheler'], ['Tapşırıqlar', 'Tapsiriqlarim'], ['Təsdiqlər', 'IH_Tesdiq'], ['Təhlükəsizlik', 'IH_TelTehlukesizlik']]
+    (ph ? [['Bu gün', 'IH_Telefon'], ['Göstəricilər', 'IH_TelGostericiler'], ['Maliyyə', 'IH_TelMaliyye'], ['Layihələr', 'IH_TelLayiheler'], ['Tapşırıqlar', 'Tapsiriqlarim'], ['Təsdiqlər', 'IH_Tesdiq'], ['Təhlükəsizlik', 'IH_TelTehlukesizlik']]
       : [['Bu gün', 'Main'], ['Göstəricilər', 'IH_Gostericiler'], ['Maliyyə', 'IH_Maliyye'], ['Layihələr', 'IH_Layiheler'], ['Tapşırıqlar', 'IH_Tapsiriqlar'],
       ['Təsdiqlər', 'IH_Tesdiqler'], ['Təhlükəsizlik', 'IH_Tehlukesizlik'], ['TV rejimi', 'Emeliyyat_Merkezi']]).forEach(function (x) {
       add('Bölmələr', x[0], 'İdarə Heyəti paneli', function () { go(x[1]); }); });
