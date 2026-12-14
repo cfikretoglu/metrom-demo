@@ -184,7 +184,7 @@
     { fam: 2, lvl: 'icraci', ist: 'metro', id: 'yeni', tabel: '30577', name: 'Kamran Vəliyev', title: 'Yeni işçi · ilk həftə', short: 'Yeni işçi', home: 'Onboarding', grants: ['yeni', 'komm', 'tehl'] },
     { fam: 4, lvl: 'icraci', ist: 'metro', id: 'texnik', tabel: '60188', name: 'Elçin Rzayev', title: 'Elektromexanik · Bakmil deposu', short: 'Texnik', home: 'Texnik', grants: ['texnik', 'komm', 'tehl'] },
     { fam: 5, lvl: 'mutexessis', ist: 'metro', id: 'muhendis', tabel: '70214', name: 'Nicat Abbasov', title: 'Layihə mühəndisi · Strateji inkişaf departamenti', short: 'Layihə mühəndisi', home: 'Muhendis', grants: ['muhendis', 'komm', 'tehl'] },
-    { fam: 6, lvl: 'icraci', ist: 'metro', id: 'muhafize', tabel: '80331', name: 'Vüsal Kərimli', title: 'Mühafizə əməkdaşı · "28 May" stansiyası', short: 'Mühafizə', home: 'Muhafize', grants: ['muhafize', 'komm', 'tehl'] }
+    { fam: 6, lvl: 'icraci', ist: 'metro', id: 'muhafize', tabel: '80331', name: 'Emil Kərimli', title: 'Mühafizə əməkdaşı · "28 May" stansiyası', short: 'Mühafizə', home: 'Muhafize', grants: ['muhafize', 'komm', 'tehl'] }
   ];
   var PASS = '1234';
   var LOCKED = { hr: { hr: 1 } }; /* HR öz panelini özündən bağlaya bilməz */
