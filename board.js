@@ -313,6 +313,17 @@
     p1: { cap: 'stansiya zalı', before: 'img/p1-oncesi.jpg', after: 'img/p1-sonra.jpg', d0: '14.03.2024', d1: '09.12.2026' }
   };
 
+  /* ---------- vəzifə ailələri üzrə ssenarilər (nümunə) ---------- */
+  /* Ailə 4 · texnik: iş sifarişləri. Bağlanan sifariş İdarə Heyətinin göstəricilərinə və bildirişi açan əməkdaşa çatır. */
+  var WO_SEED = [
+    { id: 'İS-3102', obj: 'Eskalator №3', place: '"28 May" stansiyası · 2-ci perron', what: '4-cü pillə yerindən çıxıb, hərəkət zamanı səs gəlir', prio: 'high', src: 'Leyla Hüseynovanın nasazlıq bildirişi · 11.12, 07:51', status: 'new', notify: 'leyla' },
+    { id: 'İS-3101', obj: 'Vaqon V-1204', place: 'Bakmil deposu · 3-cü yol', what: 'Kondisioner sistemi: kompressor dəyişdirilməlidir', prio: 'mid', src: 'Depo təmir planı · 07.12', status: 'new', wagon: 'V-1204' },
+    { id: 'İS-3099', obj: 'Vaqon V-2402', place: 'Bakmil deposu · təmir sexi', what: 'Planlı əsaslı təmir: əyləc sistemi mərhələsi', prio: 'mid', src: 'Planlı təmir qrafiki · 29.11', status: 'work' },
+    { id: 'İS-3090', obj: 'Turniket №4', place: '"Nizami" stansiyası · vestibül 1', what: 'Kart oxuyucu işləmir', prio: 'low', src: 'Stansiya jurnalı · 10.12', status: 'done', result: 'Oxuyucu modulu dəyişdirildi, yoxlanıldı.', doneAt: '10.12, 16:40', photo: true }
+  ];
+  /* Ailə 6 · mühafizə: patrul nöqtələri */
+  var PATROL = ['Vestibül 1 · giriş', 'Kassa zalı', 'Eskalator zalı', 'Perron 1', 'Perron 2', 'Texniki otaqların dəhlizi'];
+
   /* ---------- daxili köməkçilər ---------- */
   function B() {
     if (!DB.get('board')) DB.set('board', seedBoard());
@@ -333,6 +344,17 @@
     return b;
   }
   function mutate(fn) { DB.update('board', function (b) { b = b || seedBoard(); fn(b); return b; }); }
+  function fam(b) { if (!b.fam) b.fam = { wo: JSON.parse(JSON.stringify(WO_SEED)), proj: {}, photos: {}, patrol: {}, sent: {} }; return b.fam; }
+  function F() { var b = B(); if (!b.fam) { mutate(fam); b = B(); } return b.fam; }
+  /* layihə: mühəndisin yenilədiyi mərhələ faktı üstə yazılır, ümumi faiz yenidən hesablanır */
+  function withUpd(p) {
+    var u = (B().fam || {}).proj || {}, o = u[p.id];
+    if (!o) return p;
+    var q = {}; for (var k in p) q[k] = p[k];
+    q.stages = p.stages.map(function (st, i) { var c = st.slice(); if (o[i] != null) c[2] = o[i]; return c; });
+    q.fact = Math.round(q.stages.reduce(function (a, st) { return a + st[1] * st[2] / 100; }, 0));
+    return q;
+  }
   function today() { return '11.12'; }
   var ST = {
     new: ['Yeni', '#E8EEFB', '#2B4C9B'], work: ['İcradadır', '#FFF4E0', '#6B4600'], report: ['Hesabat göndərilib', '#E8EEFB', '#2B4C9B'],
@@ -416,14 +438,37 @@
     approve: function (id, ok, note) {
       mutate(function (b) { b.approvals.forEach(function (a) { if (a.id === id) { a.state = ok ? 'ok' : 'no'; a.note = note || ''; a.at = today() + ', ' + DB.hhmm(); } }); });
     },
-    project: function (id) { return PROJECTS.filter(function (p) { return p.id === id; })[0]; },
-    projects: function (dir) { return PROJECTS.filter(function (p) { return !dir || dir === 'all' || p.dir === dir || p.dir === 'all'; }); },
+    project: function (id) { var p = PROJECTS.filter(function (p) { return p.id === id; })[0]; return p ? withUpd(p) : p; },
+    projects: function (dir) { return PROJECTS.filter(function (p) { return !dir || dir === 'all' || p.dir === dir || p.dir === 'all'; }).map(withUpd); },
+    photos: function (id) { return ((F().photos || {})[id] || []).concat(PHOTOS[id] || []); },
+    /* ailə 5 · mühəndis */
+    stageSet: function (pid, idx, val) { mutate(function (b) { var f = fam(b); f.proj[pid] = f.proj[pid] || {}; f.proj[pid][idx] = Math.max(0, Math.min(100, val)); }); },
+    photoAdd: function (pid, stage, cap) { mutate(function (b) { var f = fam(b); f.photos[pid] = f.photos[pid] || []; f.photos[pid].unshift(['İcrada', today() + '.2026', cap + ' · ' + stage + ' · Nicat Abbasov', 'img/p1-sonra-k.jpg', true]); }); },
+    stageSend: function (pid, idx) { mutate(function (b) { var f = fam(b); f.sent[pid + ':' + idx] = DB.hhmm(); }); },
+    stageSent: function (pid, idx) { return (F().sent || {})[pid + ':' + idx] || null; },
+    /* ailə 4 · texnik */
+    workOrders: function () { return F().wo; },
+    woStart: function (id) { mutate(function (b) { fam(b).wo.forEach(function (w) { if (w.id === id && w.status === 'new') { w.status = 'work'; w.startAt = DB.hhmm(); } }); }); },
+    woClose: function (id, result, photo) {
+      var n = null;
+      mutate(function (b) { fam(b).wo.forEach(function (w) { if (w.id === id) { w.status = 'done'; w.result = result; w.photo = !!photo; w.doneAt = today().slice(0, 5) + ', ' + DB.hhmm(); n = w; } }); });
+      if (n && n.notify) DB.notify(n.notify, n.obj + ' təmir olundu', 'Elçin Rzayev (texnik): ' + result, 'Stansiya_Nasazliq.dc.html');
+    },
+    /* İdarə Heyətinin göstəriciləri texnikin bağladığı sifarişi görür */
+    metroRepair: function () { var done = F().wo.filter(function (w) { return w.status === 'done' && w.wagon; }).map(function (w) { return w.wagon; });
+      return METRO.repair.filter(function (r) { return done.indexOf(r.no) < 0; }); },
+    metroWagons: function () { var d = METRO.repair.length - X.metroRepair().length, W = {}; for (var k in METRO.wagons) W[k] = METRO.wagons[k];
+      W.repair -= d; W.line += d; W.unplanned -= Math.min(d, W.unplanned); return W; },
+    /* ailə 6 · mühafizə */
+    PATROL: PATROL,
+    patrol: function () { return F().patrol; },
+    patrolCheck: function (i) { mutate(function (b) { fam(b).patrol[i] = DB.hhmm(); }); },
     boardLog: function () { return B().log; },
     alerts: function () { var b = B(); if (!b.alerts) { mutate(function (x) { var d = seedBoard(); x.alerts = d.alerts; x.alertSeq = d.alertSeq; }); b = B(); } return b.alerts; },
     alertAdd: function (a) {
       var id;
       mutate(function (b) { b.alertSeq = (b.alertSeq || 903) + 1; id = 'TB-' + b.alertSeq;
-        b.alerts.unshift({ id: id, date: '11.12', dir: a.dir, level: a.level || 'amber', place: a.place, title: a.title, owner: a.owner, status: 'new', steps: [{ who: 'Dispetçer', at: DB.hhmm(), text: a.text }] }); });
+        b.alerts.unshift({ id: id, date: '11.12', dir: a.dir, level: a.level || 'amber', place: a.place, title: a.title, owner: a.owner, status: 'new', steps: [{ who: a.who || 'Dispetçer', at: DB.hhmm(), text: a.text }] }); });
       return id;
     },
     /* keep: İdarə Heyətinin göstərişi statusu dəyişmir, tədbiri məsul xidmət yazır */
