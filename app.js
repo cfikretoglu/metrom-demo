@@ -45,6 +45,7 @@
 
   /* ---------- şablonu vnode-a çevirmək ---------- */
   var FORM = { input: 1, textarea: 1 };
+  var BOOL = { checked: 1, disabled: 1, selected: 1, readonly: 1, multiple: 1, required: 1, autofocus: 1 };
   function attrsOf(el, scope, isRoot, screen) {
     var props = {};
     for (var i = 0; i < el.attributes.length; i++) {
@@ -60,6 +61,7 @@
       if (isRoot && name === 'style' && typeof val === 'string' && screen.phone) {
         val = val.replace(new RegExp('height:\\s*' + screen.h + 'px'), 'height: var(--ph, ' + screen.h + 'px)');
       }
+      if (BOOL[name] && val === '') val = true; // <input checked> kimi boş məntiqi atributlar
       props[name] = val;
     }
     return props;
