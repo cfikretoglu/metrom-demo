@@ -372,5 +372,84 @@
     ro = new ResizeObserver(function () { layout(current()); });
     ro.observe(root);
   }
+
+  /* ---------- Ümumi axtarış (Ctrl+K): siqnal, tapşırıq, layihə, təsdiq, bildiriş, şəxs, bölmə ---------- */
+  function gsJump(screen, data) {
+    try { sessionStorage.setItem('gsJump', JSON.stringify({ s: screen, d: data || {} })); } catch (e) { /* yaddaş bağlıdırsa keçid yenə işləyir */ }
+    go(screen);
+  }
+  function gsIndex() {
+    var D = window.MetroDB, out = [];
+    if (!D || !D.board) return out;
+    var add = function (g, t, s, run) { out.push({ g: g, t: t, s: s, run: run }); };
+    [['Bu gün', 'Main'], ['Göstəricilər', 'IH_Gostericiler'], ['Maliyyə', 'IH_Maliyye'], ['Layihələr', 'IH_Layiheler'], ['Tapşırıqlar', 'IH_Tapsiriqlar'],
+      ['Təsdiqlər', 'IH_Tesdiqler'], ['Təhlükəsizlik', 'IH_Tehlukesizlik'], ['TV rejimi', 'Emeliyyat_Merkezi']].forEach(function (x) {
+      add('Bölmələr', x[0], 'İdarə Heyəti paneli', function () { go(x[1]); }); });
+    (D.signals('all') || []).forEach(function (s) { add('Siqnallar', s.title, s.text, function () { go('Main'); }); });
+    (D.tasks() || []).forEach(function (t) { add('Tapşırıqlar', t.id + ' · ' + t.text, (D.PEOPLE[t.exec] || '') + ' · ' + D.chip(t.status).label + ' · son tarix ' + t.due,
+      function () { gsJump('IH_Tapsiriqlar', { tq: t.id }); }); });
+    (D.PROJECTS || []).forEach(function (p) { add('Layihələr', p.name, p.type + ' · ' + p.owner, function () { D.setProject(p.id); go('IH_Layihe'); }); });
+    (D.approvals() || []).forEach(function (a) { add('Təsdiqlər', a.title, a.sum + ' · ' + (a.state ? (a.state === 'ok' ? 'təsdiqlənib' : 'rədd edilib') : 'qərar gözləyir'),
+      function () { gsJump('IH_Tesdiqler', { pq: a.title, af: a.state ? 'done' : 'wait' }); }); });
+    (D.alerts() || []).forEach(function (a) { add('Bildirişlər', a.id + ' · ' + a.title, a.place + (a.date ? ' · ' + a.date : ''),
+      function () { gsJump('IH_Tehlukesizlik', { aq: a.id, tab: a.status === 'done' ? 'done' : 'open' }); }); });
+    Object.keys(D.PEOPLE || {}).forEach(function (k) { var n = D.PEOPLE[k];
+      var c = (D.tasks() || []).filter(function (t) { return t.exec === k && t.status !== 'done'; }).length;
+      add('İcraçılar', n, c + ' açıq tapşırıq', function () { gsJump('IH_Tapsiriqlar', { tq: n }); }); });
+    return out;
+  }
+  function GSearch() { PComponent.call(this); this.state = { open: false, q: '', i: 0 }; }
+  GSearch.prototype = Object.create(PComponent.prototype);
+  GSearch.prototype.componentDidMount = function () {
+    var self = this;
+    this.onKey = function (e) {
+      var k = (e.key || '').toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k === 'k') { e.preventDefault(); if (self.allowed()) self.setState({ open: !self.state.open, q: '', i: 0 }); return; }
+      if (!self.state.open) return;
+      if (k === 'escape') { self.setState({ open: false }); }
+      else if (k === 'arrowdown') { e.preventDefault(); self.setState({ i: Math.min(self.state.i + 1, Math.max(0, self.res.length - 1)) }); }
+      else if (k === 'arrowup') { e.preventDefault(); self.setState({ i: Math.max(0, self.state.i - 1) }); }
+      else if (k === 'enter' && self.res[self.state.i]) { e.preventDefault(); self.pick(self.res[self.state.i]); }
+    };
+    this.onOpen = function () { self.setState({ open: true, q: '', i: 0 }); };
+    window.addEventListener('keydown', this.onKey);
+    window.addEventListener('metrom-search', this.onOpen);
+  };
+  GSearch.prototype.allowed = function () { var n = current(); return !!n && SCREENS[n] && !SCREENS[n].phone; };
+  GSearch.prototype.componentDidUpdate = function () { if (this.state.open && this.inp && document.activeElement !== this.inp) this.inp.focus(); };
+  GSearch.prototype.pick = function (r) { this.setState({ open: false }); r.run(); };
+  GSearch.prototype.render = function () {
+    var self = this, st = this.state;
+    if (!st.open) { this.res = []; return null; }
+    var q = st.q.trim().toLocaleLowerCase('az'), all = gsIndex();
+    var hit = function (r) { return !q || (r.t + ' ' + r.s).toLocaleLowerCase('az').indexOf(q) >= 0; };
+    // Uyğunluq: ad tam üst-üstə düşür (0), adla başlayır (1), adda var (2), yalnız alt sətirdə (3); qrup ən yaxşı nəticəsinə görə sıralanır
+    var sc1 = function (t) { return t === q ? 0 : t.indexOf(q) === 0 ? 1 : t.indexOf(q) >= 0 ? 2 : 3; };
+    var score = function (r) { if (!q) return 2; var t = r.t.toLocaleLowerCase('az'), id = t.split(' · ')[0];
+      return Math.min(sc1(t), sc1(t.replace(/^[a-z]{1,3}-\d+ · /, '')), id === q ? 0 : 3); };
+    var groups = {}, order = [], best = {};
+    all.filter(hit).map(function (r, n) { return { r: r, sc: score(r), n: n }; }).sort(function (a, b) { return (a.sc - b.sc) || (a.n - b.n); }).forEach(function (x) {
+      var r = x.r; if (!groups[r.g]) { groups[r.g] = []; order.push(r.g); best[r.g] = x.sc; } if (groups[r.g].length < (q ? 5 : 3)) groups[r.g].push(r); });
+    var flat = []; order.forEach(function (g) { groups[g].forEach(function (r) { flat.push(r); }); });
+    this.res = flat;
+    var idx = 0, kids = [];
+    order.forEach(function (g) {
+      kids.push(h('div', { class: 'gs-g' }, g));
+      groups[g].forEach(function (r) {
+        var me = idx++;
+        kids.push(h('button', { type: 'button', class: 'gs-r' + (me === st.i ? ' on' : ''), onMouseEnter: function () { if (self.state.i !== me) self.setState({ i: me }); }, onClick: function () { self.pick(r); } },
+          h('span', { class: 'gs-t' }, r.t), h('span', { class: 'gs-s' }, r.s)));
+      });
+    });
+    if (!flat.length) kids.push(h('div', { class: 'gs-empty' }, 'Heç nə tapılmadı. Başqa söz yoxlayın: tapşırıq nömrəsi, layihə, departament.'));
+    return h('div', { class: 'gs-wrap', onClick: function (e) { if (e.target === e.currentTarget) self.setState({ open: false }); } },
+      h('div', { class: 'gs-panel', role: 'dialog', 'aria-label': 'Axtarış' },
+        h('input', { ref: function (el) { self.inp = el; }, class: 'gs-in', placeholder: 'Axtar: tapşırıq, layihə, təsdiq, bildiriş, şəxs', value: st.q,
+          onInput: function (e) { self.setState({ q: e.currentTarget.value, i: 0 }); } }),
+        h('div', { class: 'gs-list' }, kids),
+        h('div', { class: 'gs-foot' }, '↑ ↓ seçmək · Enter açmaq · Esc bağlamaq')));
+  };
+  var gsBox = document.createElement('div'); gsBox.id = 'gsearch'; document.body.appendChild(gsBox);
+  render(h(GSearch), gsBox);
   show();
 })();

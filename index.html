@@ -114,14 +114,27 @@ body.is-denied .acard { box-shadow: 0 1px 3px rgba(28,39,64,.1); }
 .dmeta dt { color: #5B6475; }
 .dmeta dd { margin: 0; font-weight: 600; }
 .wbar a { flex: none; color: #FFFFFF; font-size: 14px; font-weight: 700; background: #D7261E; border-radius: 999px; padding: 9px 14px; }
+
+/* ümumi axtarış (Ctrl+K) */
+.gs-wrap { position: fixed; inset: 0; z-index: 1000; background: rgba(28,39,64,.45); display: flex; justify-content: center; align-items: flex-start; padding-top: 11vh; font-family: VisbyCF, Inter, system-ui, sans-serif; }
+.gs-panel { width: min(680px, 92vw); max-height: 72vh; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 18px; box-shadow: 0 24px 64px rgba(28,39,64,.35); overflow: hidden; color: #1C2740; }
+.gs-in { border: none; outline: none; font: 500 18px VisbyCF, Inter, sans-serif; color: #1C2740; padding: 20px 22px 18px 54px; border-bottom: 1px solid #EEF0F3; background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238C95A6' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 22px center; }
+.gs-list { overflow-y: auto; padding: 8px 10px 10px; }
+.gs-g { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8C95A6; padding: 12px 12px 6px; }
+.gs-r { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; border: none; background: transparent; border-radius: 10px; padding: 9px 12px; cursor: pointer; font-family: inherit; color: #1C2740; }
+.gs-r.on { background: #F1F3F7; }
+.gs-t { font-size: 14px; font-weight: 600; line-height: 1.35; }
+.gs-s { font-size: 12px; color: #5B6475; line-height: 1.35; }
+.gs-empty { padding: 22px 12px; font-size: 14px; color: #5B6475; }
+.gs-foot { font-size: 12px; color: #8C95A6; padding: 10px 18px; border-top: 1px solid #EEF0F3; background: #FAFBFC; }
 </style>
 </head>
 <body>
 <div id="stage"><p id="nojs">Demo yüklənir…</p></div>
 <script src="preact.min.js?v=1e2297e2"></script>
-<script src="screens.js?v=c78cf38f"></script>
+<script src="screens.js?v=401345a3"></script>
 <script src="db.js?v=1a8cc7f9"></script>
-<script src="board.js?v=05200513"></script>
-<script src="app.js?v=3f72d2bf"></script>
+<script src="board.js?v=f3671376"></script>
+<script src="app.js?v=ccd6c117"></script>
 </body>
 </html>
