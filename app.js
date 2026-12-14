@@ -155,7 +155,7 @@
       h('div', { class: 'lhead' }, h('div', { class: 'logo' }, 'M'), h('div', null, h('h1', null, 'MetroM'), h('p', null, 'Daxili işçi platforması · demo versiya'))),
       h('div', { class: 'lgrid' },
         card('Main', 'İdarə Heyəti paneli', 'Göstəricilər, AI səhər xülasəsi, üç əsas problem'),
-        card('Telefon', 'Mobil tətbiq', 'Sədr, əməkdaş, sürücü, rəis və yeni işçi gözü ilə'),
+        card('Telefon', 'Mobil tətbiq', 'Sədr, əməkdaş, sürücü, rəis, texnik, mühəndis və mühafizə gözü ilə'),
         card('Emeliyyat_Merkezi', 'Əməliyyat mərkəzi', 'Böyük ekran üçün canlı hadisə lövhəsi'),
         card('Admin_Muracietler', 'HR və admin paneli', 'Müraciətlər, elanlar, vakansiyalar, məlumat idxalı'),
         h('a', { href: '#Daxil', class: 'lc lc-dark' }, h('strong', null, 'Rol ilə giriş'), h('span', null, 'Tabel nömrəsi və parol: hər rol yalnız öz bölmələrini görür')),
