@@ -382,20 +382,24 @@
     var D = window.MetroDB, out = [];
     if (!D || !D.board) return out;
     var add = function (g, t, s, run) { out.push({ g: g, t: t, s: s, run: run }); };
-    [['Bu gün', 'Main'], ['Göstəricilər', 'IH_Gostericiler'], ['Maliyyə', 'IH_Maliyye'], ['Layihələr', 'IH_Layiheler'], ['Tapşırıqlar', 'IH_Tapsiriqlar'],
-      ['Təsdiqlər', 'IH_Tesdiqler'], ['Təhlükəsizlik', 'IH_Tehlukesizlik'], ['TV rejimi', 'Emeliyyat_Merkezi']].forEach(function (x) {
+    var cur = current(), ph = !!(cur && SCREENS[cur] && SCREENS[cur].phone); /* telefonda nəticə telefon ekranına aparır */
+    var T = ph ? { task: 'Tapsiriqlarim', proj: 'IH_TelLayihe', appr: 'IH_Tesdiq', alert: 'IH_TelTehlukesizlik', sig: 'IH_Telefon' } : { task: 'IH_Tapsiriqlar', proj: 'IH_Layihe', appr: 'IH_Tesdiqler', alert: 'IH_Tehlukesizlik', sig: 'Main' };
+    var taskJump = function (q) { gsJump(T.task, ph ? { q: q, tab: 'ctrl', tf: 'all' } : { tq: q }); };
+    (ph ? [['Bu gün', 'IH_Telefon'], ['Maliyyə', 'IH_TelMaliyye'], ['Layihələr', 'IH_TelLayiheler'], ['Tapşırıqlar', 'Tapsiriqlarim'], ['Təsdiqlər', 'IH_Tesdiq'], ['Təhlükəsizlik', 'IH_TelTehlukesizlik']]
+      : [['Bu gün', 'Main'], ['Göstəricilər', 'IH_Gostericiler'], ['Maliyyə', 'IH_Maliyye'], ['Layihələr', 'IH_Layiheler'], ['Tapşırıqlar', 'IH_Tapsiriqlar'],
+      ['Təsdiqlər', 'IH_Tesdiqler'], ['Təhlükəsizlik', 'IH_Tehlukesizlik'], ['TV rejimi', 'Emeliyyat_Merkezi']]).forEach(function (x) {
       add('Bölmələr', x[0], 'İdarə Heyəti paneli', function () { go(x[1]); }); });
-    (D.signals('all') || []).forEach(function (s) { add('Siqnallar', s.title, s.text, function () { go('Main'); }); });
+    (D.signals('all') || []).forEach(function (s) { add('Siqnallar', s.title, s.text, function () { go(T.sig); }); });
     (D.tasks() || []).forEach(function (t) { add('Tapşırıqlar', t.id + ' · ' + t.text, (D.PEOPLE[t.exec] || '') + ' · ' + D.chip(t.status).label + ' · son tarix ' + t.due,
-      function () { gsJump('IH_Tapsiriqlar', { tq: t.id }); }); });
-    (D.PROJECTS || []).forEach(function (p) { add('Layihələr', p.name, p.type + ' · ' + p.owner, function () { D.setProject(p.id); go('IH_Layihe'); }); });
+      function () { taskJump(t.id); }); });
+    (D.PROJECTS || []).forEach(function (p) { add('Layihələr', p.name, p.type + ' · ' + p.owner, function () { D.setProject(p.id); go(T.proj); }); });
     (D.approvals() || []).forEach(function (a) { add('Təsdiqlər', a.title, a.sum + ' · ' + (a.state ? (a.state === 'ok' ? 'təsdiqlənib' : 'rədd edilib') : 'qərar gözləyir'),
-      function () { gsJump('IH_Tesdiqler', { pq: a.title, af: a.state ? 'done' : 'wait' }); }); });
+      function () { gsJump(T.appr, { pq: a.title, af: a.state ? 'done' : 'wait' }); }); });
     (D.alerts() || []).forEach(function (a) { add('Bildirişlər', a.id + ' · ' + a.title, a.place + (a.date ? ' · ' + a.date : ''),
-      function () { gsJump('IH_Tehlukesizlik', { aq: a.id, tab: a.status === 'done' ? 'done' : 'open' }); }); });
+      function () { gsJump(T.alert, { aq: a.id, tab: a.status === 'done' ? 'done' : 'open' }); }); });
     Object.keys(D.PEOPLE || {}).forEach(function (k) { var n = D.PEOPLE[k];
       var c = (D.tasks() || []).filter(function (t) { return t.exec === k && t.status !== 'done'; }).length;
-      add('İcraçılar', n, c + ' açıq tapşırıq', function () { gsJump('IH_Tapsiriqlar', { tq: n }); }); });
+      add('İcraçılar', n, c + ' açıq tapşırıq', function () { taskJump(n); }); });
     return out;
   }
   function GSearch() { PComponent.call(this); this.state = { open: false, q: '', i: 0 }; }
@@ -411,11 +415,11 @@
       else if (k === 'arrowup') { e.preventDefault(); self.setState({ i: Math.max(0, self.state.i - 1) }); }
       else if (k === 'enter' && self.res[self.state.i]) { e.preventDefault(); self.pick(self.res[self.state.i]); }
     };
-    this.onOpen = function () { self.setState({ open: true, q: '', i: 0 }); };
+    this.onOpen = function () { if (self.allowed()) self.setState({ open: true, q: '', i: 0 }); };
     window.addEventListener('keydown', this.onKey);
     window.addEventListener('metrom-search', this.onOpen);
   };
-  GSearch.prototype.allowed = function () { var n = current(); return !!n && SCREENS[n] && !SCREENS[n].phone; };
+  GSearch.prototype.allowed = function () { var n = current(); return !!n && !!SCREENS[n] && (!SCREENS[n].phone || /^IH_/.test(n) || n === 'Tapsiriqlarim'); };
   GSearch.prototype.componentDidUpdate = function () { if (this.state.open && this.inp && document.activeElement !== this.inp) this.inp.focus(); };
   GSearch.prototype.pick = function (r) { this.setState({ open: false }); r.run(); };
   GSearch.prototype.render = function () {
@@ -447,7 +451,7 @@
         h('input', { ref: function (el) { self.inp = el; }, class: 'gs-in', placeholder: 'Axtar: tapşırıq, layihə, təsdiq, bildiriş, şəxs', value: st.q,
           onInput: function (e) { self.setState({ q: e.currentTarget.value, i: 0 }); } }),
         h('div', { class: 'gs-list' }, kids),
-        h('div', { class: 'gs-foot' }, '↑ ↓ seçmək · Enter açmaq · Esc bağlamaq')));
+        h('div', { class: 'gs-foot' }, h('span', { class: 'gs-keys' }, '↑ ↓ seçmək · Enter açmaq · Esc bağlamaq'), h('button', { type: 'button', class: 'gs-x', onClick: function () { self.setState({ open: false }); } }, 'Bağla'))));
   };
   var gsBox = document.createElement('div'); gsBox.id = 'gsearch'; document.body.appendChild(gsBox);
   render(h(GSearch), gsBox);

@@ -99,7 +99,7 @@
 
   /* ---------- rollar və bölmələr (nümunə) ---------- */
   var SECTIONS = [
-    { id: 'ih', entry: 'Main', entryPhone: 'IH_Telefon', label: 'İdarə Heyəti paneli', screens: ['Main', 'Emeliyyat_Merkezi', 'IH_Telefon', 'IH_TelMaliyye', 'IH_TelLayiheler', 'IH_TelLayihe', 'IH_TelDaha', 'IH_Tehlukesizlik', 'IH_Hadiseler', 'IH_AI', 'IH_Ayarlar',
+    { id: 'ih', entry: 'Main', entryPhone: 'IH_Telefon', label: 'İdarə Heyəti paneli', screens: ['Main', 'Emeliyyat_Merkezi', 'IH_Telefon', 'IH_TelMaliyye', 'IH_TelLayiheler', 'IH_TelLayihe', 'IH_TelDaha', 'IH_TelTehlukesizlik', 'IH_Tehlukesizlik', 'IH_Hadiseler', 'IH_AI', 'IH_Ayarlar',
       'IH_Gostericiler', 'IH_Maliyye', 'IH_Layiheler', 'IH_Layihe', 'IH_Tesdiqler', 'IH_Tesdiq'] },
     { id: 'protokol', entry: 'IH_Tapsiriqlar', label: 'Protokollar və icraya nəzarət', screens: ['IH_Tapsiriqlar'] },
     { id: 'tapsiriq', entry: 'Tapsiriqlarim', label: 'Tapşırıqlarım', screens: ['Tapsiriqlarim'] },

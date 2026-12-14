@@ -126,15 +126,25 @@ body.is-denied .acard { box-shadow: 0 1px 3px rgba(28,39,64,.1); }
 .gs-t { font-size: 14px; font-weight: 600; line-height: 1.35; }
 .gs-s { font-size: 12px; color: #5B6475; line-height: 1.35; }
 .gs-empty { padding: 22px 12px; font-size: 14px; color: #5B6475; }
-.gs-foot { font-size: 12px; color: #8C95A6; padding: 10px 18px; border-top: 1px solid #EEF0F3; background: #FAFBFC; }
+.gs-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: #8C95A6; padding: 8px 10px 8px 18px; border-top: 1px solid #EEF0F3; background: #FAFBFC; }
+.gs-x { border: 1px solid #DADDE3; background: #FFFFFF; color: #1C2740; border-radius: 10px; min-height: 36px; padding: 0 14px; font: 600 13px VisbyCF, Inter, sans-serif; cursor: pointer; }
+@media (max-width: 640px), (pointer: coarse) {
+  .gs-wrap { padding-top: 0; align-items: stretch; }
+  .gs-panel { width: 100vw; max-height: none; height: 100dvh; border-radius: 0; }
+  .gs-in { font-size: 17px; padding: 18px 18px 16px 50px; background-position: 18px center; }
+  .gs-r { padding: 12px; }
+  .gs-keys { display: none; }
+  .gs-foot { justify-content: flex-end; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+  .gs-x { min-height: 44px; padding: 0 20px; font-size: 15px; }
+}
 </style>
 </head>
 <body>
 <div id="stage"><p id="nojs">Demo yüklənir…</p></div>
 <script src="preact.min.js?v=1e2297e2r1"></script>
-<script src="screens.js?v=b96cb006r1"></script>
-<script src="db.js?v=6780225cr1"></script>
+<script src="screens.js?v=bd909a8br1"></script>
+<script src="db.js?v=9457801ar1"></script>
 <script src="board.js?v=f3671376r1"></script>
-<script src="app.js?v=ccd6c117r1"></script>
+<script src="app.js?v=750d2576r1"></script>
 </body>
 </html>
