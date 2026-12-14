@@ -106,11 +106,11 @@
     { id: 'tehl', entry: 'Tehlukesizlik', label: 'Təhlükəsizlik bildirişləri', screens: ['Tehlukesizlik'] },
     { id: 'hr', entry: 'Admin_Muracietler', label: 'HR və admin paneli', screens: ['Admin_Muracietler', 'Admin_Forma', 'HR_Vakansiya', 'Admin_Elan', 'Admin_Qaydalar', 'Admin_Moderasiya', 'Admin_Idxal', 'Admin_Emekdaslar'] },
     { id: 'reis', entry: 'Reis_Tesdiq', label: 'Rəis təsdiqləri', screens: ['Reis_Tesdiq'] },
-    { id: 'surucu', entry: 'Surucu', label: 'Operator kabineti (sürücü, maşinist)', screens: ['Surucu', 'Tibbi_Yoxlama', 'Surucu_Pozuntu', 'Surucu_Maas', 'Surucu_Etiraz', 'Kiosk'] },
-    { id: 'isci', entry: 'Ana_Isci', label: 'Əməkdaş kabineti', screens: ['Giris', 'Ana_Isci', 'Menyu', 'Bildirisler', 'AI_Komekci', 'Isci_Xeberdarliq', 'Profil', 'Ayarlar_Mexfilik',
+    { id: 'surucu', entry: 'Surucu', label: 'Operator kabineti (sürücü, maşinist)', screens: ['Surucu', 'Tibbi_Yoxlama', 'Surucu_Pozuntu', 'Surucu_Maas', 'Surucu_Etiraz', 'Kiosk', 'Surucu_Tehvil', 'Surucu_KPI', 'Surucu_Qrafik', 'Surucu_Dispetcer'] },
+    { id: 'isci', entry: 'Ana_Isci', label: 'Əməkdaş kabineti', screens: ['Sexsi', 'Novbe_Tehvil', 'Novbe', 'Giris', 'Ana_Isci', 'Menyu', 'Bildirisler', 'AI_Komekci', 'Isci_Xeberdarliq', 'Profil', 'Ayarlar_Mexfilik',
       'Mez_Qaliq', 'Mez_Sorgu', 'Muraciet_Tarixce', 'Muracietler', 'Arayis', 'KSETEMM',
       'Isci_Maas', 'Senedler', 'Vezife_Tarixce', 'Gedis_Karti', 'Tibbi_Sigorta', 'Yemekxana', 'Qiymetlendirme', 'Telimler'] },
-    { id: 'stansiya', entry: 'Novbe', label: 'Növbə və stansiya', screens: ['Novbe', 'Bos_Novbeler', 'Stansiya_Brifinq', 'Stansiya_Jurnal', 'Stansiya_Nasazliq', 'Sernisin_Yardim', 'Yol_Icaze'] },
+    { id: 'stansiya', entry: 'Stansiya_Jurnal', label: 'Növbə və stansiya', screens: ['Bos_Novbeler', 'Stansiya_Brifinq', 'Stansiya_Jurnal', 'Stansiya_Nasazliq', 'Sernisin_Yardim', 'Yol_Icaze'] },
     { id: 'komm', entry: 'Xeberler', label: 'Xəbərlər, chat və komanda', screens: ['Xeberler', 'Sosial_Post', 'Sosial_Yeni', 'Chat_Siyahi', 'Chat_Yazisma', 'Elaqe', 'Profil_Rehber',
       'Sesin_Var', 'Tesekkur', 'Dogum_Gunu', 'Dogum_Gunu_Men', 'Yeni_Uzv'] },
     { id: 'karyera', entry: 'Isci_Karyera', label: 'Karyera və vakansiyalar', screens: ['Isci_Vakansiya', 'Isci_Karyera'] },
@@ -130,6 +130,45 @@
     { id: 7, name: 'Korporativ funksiyalar', ex: 'HR, maliyyə, icraya nəzarət, İT', mods: ['hr', 'protokol'], screen: 'Admin_Muracietler' }
   ];
   var LEVELS = { icraci: 'İcraçı', mutexessis: 'Mütəxəssis', rehber: 'Rəhbər', departament: 'Departament', ih: 'İdarə Heyəti' };
+  /* Vahid rol kataloqu: rol seçimi, "Baxırsınız" siyahısı və demo naviqasiyası eyni sıranı işlədir.
+     Əvvəl İdarə Heyəti, sonra 7 vəzifə ailəsi. Hər sətirdə peşə böyük, ad kiçik yazılır. */
+  var CATALOG = [
+    { g: 'İdarə Heyəti', items: [
+      { r: 'ih', d: 'Bu gün, göstəricilər, maliyyə, layihələr, tapşırıqlar' },
+      { r: 'muavin', d: 'Kurator: yerüstü nəqliyyat. Öz istiqamətinin tapşırıq və təsdiqləri' },
+      { k: 'tv', t: 'Əməliyyat mərkəzi', name: 'TV ekranı', n: 'Emeliyyat_Merkezi', desk: true, d: 'Metro, BakuBus, Bakı Taksi canlı lövhədə' } ] },
+    { g: '1 · Nəqliyyat operatorları', items: [
+      { r: 'surucu', t: 'Avtobus sürücüsü', d: 'Bugünkü növbə, avtobusun təhvili, KPI, izahlı maaş və cərimə' },
+      { r: 'masinist', d: 'Qatarın təhvili, KPI, operator kabineti' } ] },
+    { g: '2 · Sərnişin xidməti', items: [
+      { r: 'isci', t: 'Stansiya növbətçisi', d: 'Növbə jurnalı, brifinq, nasazlıq; məzuniyyət, maaş, chat' },
+      { r: 'reis', d: 'İşçilərin sorğularını təsdiqləyir' },
+      { r: 'yeni', d: 'İlk həftə: tanışlıq, təlimlər, bələdçi' } ] },
+    { g: '3 · Hərəkətin idarəsi', items: [
+      { r: 'dispetcer', d: 'Təhlükəsizlik bildirişləri, xatırlatma, növbənin təhvili' } ] },
+    { g: '4 · Texniki xidmət və təmir', items: [
+      { r: 'texnik', d: 'İş sifarişləri: qəbul, foto, bağlama' },
+      { r: 'depo', d: 'İdarə Heyətinin tapşırığını alır, hesabat verir' } ] },
+    { g: '5 · Mühəndislik və layihələr', items: [
+      { r: 'muhendis', d: 'Mərhələ faktı və sahədən foto' } ] },
+    { g: '6 · Mühafizə və təhlükəsizlik', items: [
+      { r: 'muhafize', d: 'Patrul, hadisə qeydi, postun təhvili' } ] },
+    { g: '7 · Korporativ funksiyalar', items: [
+      { r: 'hr', d: 'Müraciətlər, elanlar, vakansiyalar' },
+      { r: 'aparat', d: 'Protokol tapşırıqları və icraya nəzarət' },
+      { k: 'emek', t: 'Əməkdaşlar reyestri', name: 'HR paneli', n: 'Admin_Emekdaslar', desk: true, d: '7 ailə, istiqamətlər, səviyyələr' } ] }
+  ];
+  function ini(name) { return name.charAt(0) === '[' ? 'İH' : name.split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
+  function catalog(phone) {
+    var out = [];
+    CATALOG.forEach(function (grp) { grp.items.forEach(function (x) {
+      var ro = x.r ? roleById(x.r) : null;
+      var n = x.n || (ro ? ((phone && ro.homePhone) || ro.home) : '');
+      out.push({ g: grp.g, r: x.r || '', key: (x.r || x.k), t: x.t || (ro ? ro.short : ''), name: x.name || (ro ? ro.name : ''),
+        title: ro ? ro.title : '', d: x.d, n: n, ini: ro ? ini(ro.name === '[Ad Soyad]' ? 'İ H' : ro.name) : 'M', desk: !!x.desk });
+    }); });
+    return out;
+  }
   /* Parol hamı üçün eynidir, çünki nümunədir. Real sistemdə hər işçiyə ayrıca birdəfəlik parol verilir. */
   var ROLES = [
     { fam: 0, lvl: 'ih', ist: 'all', id: 'ih', tabel: '100001', name: '[Ad Soyad]', title: 'İdarə Heyətinin sədri', short: 'Sədr', home: 'Main', homePhone: 'IH_Telefon', grants: ['ih', 'protokol', 'tapsiriq', 'tehl'] },
@@ -149,6 +188,9 @@
   ];
   var PASS = '1234';
   var LOCKED = { hr: { hr: 1 } }; /* HR öz panelini özündən bağlaya bilməz */
+  /* Ümumi funksiyalar hamı üçündür (14.12.2026): məzuniyyət, maaş, müraciət, xəbərlər, chat, karyera, təhlükəsizlik.
+     Peşəyə aid bölmələr rolun öz grants siyahısındadır. */
+  ROLES.forEach(function (r) { ['isci', 'komm', 'karyera', 'tehl'].forEach(function (g) { if (r.grants.indexOf(g) < 0) r.grants.push(g); }); });
   function roleById(id) { for (var i = 0; i < ROLES.length; i++) if (ROLES[i].id === id) return ROLES[i]; return null; }
   function sectionOf(screen) { for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].screens.indexOf(screen) >= 0) return SECTIONS[i]; return null; }
   function matrix() {
@@ -225,7 +267,7 @@
     hhmm: hhmm,
 
     /* rollar */
-    ROLES: ROLES, SECTIONS: SECTIONS, PASS: PASS, FAMILIES: FAMILIES, LEVELS: LEVELS,
+    ROLES: ROLES, SECTIONS: SECTIONS, PASS: PASS, FAMILIES: FAMILIES, LEVELS: LEVELS, CATALOG: CATALOG, catalog: catalog,
     role: roleById, sectionOf: sectionOf, matrix: matrix,
     isLocked: function (roleId, secId) { return !!(LOCKED[roleId] && LOCKED[roleId][secId]); },
     session: function () { return data.session ? roleById(data.session) : null; },

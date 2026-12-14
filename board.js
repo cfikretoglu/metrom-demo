@@ -463,6 +463,9 @@
     PATROL: PATROL,
     patrol: function () { return F().patrol; },
     patrolCheck: function (i) { mutate(function (b) { fam(b).patrol[i] = DB.hhmm(); }); },
+    /* sürücü, maşinist və növbəli işlər: təhvil-təslim, dispetçer mesajları, qrafik sorğuları (açar-dəyər) */
+    famGet: function (k) { var e = (B().fam || {}).ext || {}; return e[k] == null ? null : e[k]; },
+    famSet: function (k, v) { mutate(function (b) { var f = fam(b); if (!f.ext) f.ext = {}; f.ext[k] = v; }); },
     boardLog: function () { return B().log; },
     alerts: function () { var b = B(); if (!b.alerts) { mutate(function (x) { var d = seedBoard(); x.alerts = d.alerts; x.alertSeq = d.alertSeq; }); b = B(); } return b.alerts; },
     alertAdd: function (a) {

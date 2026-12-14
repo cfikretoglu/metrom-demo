@@ -358,6 +358,10 @@
     if (a.hasAttribute('data-back')) { e.preventDefault(); if (depth() > 0) history.back(); else go(''); return; }
     if ((label === 'Geri' || label === 'Bağla') && depth() > 0) { e.preventDefault(); history.back(); return; }
     var rs = sess(), tg0 = targetOf(href);
+    if (!rs && tg0 === 'Ana_Isci' && isHomeLink(a) && DBX() && DBX().demoAs) {
+      var pa = DBX().demoAs();
+      if (pa && homeOf(pa) !== 'Ana_Isci' && SCREENS[homeOf(pa)]) { e.preventDefault(); go(homeOf(pa)); return; }
+    }
     if (rs && tg0 && SCREENS[tg0] && !DBX().can(tg0) && isHomeLink(a)) { e.preventDefault(); go(homeOf(rs)); return; }
     var m2 = href && href.match(/^#([A-Za-z0-9_\-]+)$/);
     if (!m && m2) m = m2;
@@ -461,47 +465,36 @@
 
   /* Demo naviqasiyası (təqdimat rejimi): istənilən ekrandan istənilən rola və ssenariyə keçid.
      Rolla giriş edəndə görünmür: real tətbiqdə işçi başqa rola keçə bilməz. */
-  var STEPS = [
-    { g: 'İdarə Heyəti', r: 'ih', t: 'Sədr · İdarə Heyəti paneli', s: 'Bu gün, göstəricilər, maliyyə, layihələr', n: 'Main', np: 'IH_Telefon' },
-    { g: 'İdarə Heyəti', r: 'ih', t: 'Sədr · telefonda', s: 'Eyni panel telefon görünüşündə', n: 'IH_Telefon', desk: true },
-    { g: 'İdarə Heyəti', t: 'Əməliyyat mərkəzi · TV', s: 'Metro, BakuBus, Bakı Taksi canlı lövhədə', n: 'Emeliyyat_Merkezi' },
-    { g: 'İdarə Heyəti', r: 'aparat', s: 'Protokol tapşırıqları və icraya nəzarət', n: 'IH_Tapsiriqlar' },
-    { g: 'Rəhbərlər', r: 'depo', s: 'İdarə Heyətinin tapşırığını alır, hesabat verir', n: 'Tapsiriqlarim' },
-    { g: 'Rəhbərlər', r: 'reis', s: 'İşçilərin sorğularını təsdiqləyir', n: 'Reis_Tesdiq' },
-    { g: 'Əməkdaşlar', r: 'isci', s: 'Məzuniyyət, maaş, müraciət, xəbərlər, chat', n: 'Ana_Isci' },
-    { g: 'Əməkdaşlar', r: 'yeni', s: 'İlk həftə: tanışlıq, təlimlər, bələdçi', n: 'Onboarding' },
-    { g: 'Nəqliyyat operatorları', r: 'surucu', s: 'Cərimənin izahı, sübut, etiraz', n: 'Surucu' },
-    { g: 'Nəqliyyat operatorları', r: 'masinist', s: 'Operator kabineti · Metro', n: 'Surucu' },
-    { g: 'Vəzifə ailələri', r: 'texnik', s: 'İş sifarişi: qəbul, foto, bağlama', n: 'Texnik' },
-    { g: 'Vəzifə ailələri', r: 'muhendis', s: 'Mərhələ faktı və sahədən foto', n: 'Muhendis' },
-    { g: 'Vəzifə ailələri', r: 'muhafize', s: 'Patrul və hadisə qeydi', n: 'Muhafize' },
-    { g: 'Vəzifə ailələri', r: 'dispetcer', s: 'Təhlükəsizlik bildirişləri və xatırlatma', n: 'Tehlukesizlik' },
-    { g: 'HR və admin paneli', r: 'hr', s: 'Müraciətlər, elanlar, vakansiyalar', n: 'Admin_Muracietler' },
-    { g: 'HR və admin paneli', t: 'Əməkdaşlar: vəzifə ailələri', s: '7 ailə, səviyyələr, demo personajları', n: 'Admin_Emekdaslar' }
-  ];
+  var STEPS = true;
   function stepList() {
     var ph = isPhoneDevice(), D = DBX();
-    return STEPS.filter(function (x) { return !(ph && x.desk) && SCREENS[(ph && x.np) || x.n]; }).map(function (x) {
-      var ro = x.r && D && D.ROLES ? D.ROLES.filter(function (y) { return y.id === x.r; })[0] : null;
-      return { g: x.g, r: x.r || '', n: (ph && x.np) || x.n, t: x.t || (ro ? ro.name + ' · ' + ro.short : x.n), s: x.s, key: x.n + '/' + (x.r || '') + '/' + (x.t || '') };
-    });
+    if (!D || !D.catalog) return [];
+    return D.catalog(ph).filter(function (x) { return !(ph && x.desk) && SCREENS[x.n]; });
   }
+  function rolePersona(x) { var D = DBX(); return x && x.r && D ? D.ROLES.filter(function (y) { return y.id === x.r; })[0] : null; }
   function demoGet() { try { return sessionStorage.getItem('demoStep') || ''; } catch (e) { return ''; } }
   function demoSet(k) { try { sessionStorage.setItem('demoStep', k); } catch (e) {} }
   function curStep(L) {
     var n = current(), k = demoGet(), byKey = L.filter(function (x) { return x.key === k; })[0];
     var exact = L.filter(function (x) { return x.n === n; });
-    if (exact.length) return (byKey && byKey.n === n) ? byKey : exact[0];
+    if (exact.length) return (byKey && (byKey.n === n || isCommonScreen(n))) ? byKey : exact[0];
     if (byKey) return byKey;
     return null;
   }
   /* başqa yolla (rol seçimi, link) açılan ekran üçün "kimin gözü ilə" yaddaşını yeniləyir */
+  function isCommonScreen(n) {
+    var D = DBX(), sec = D && D.SECTIONS ? D.SECTIONS.filter(function (x) { return x.screens.indexOf(n) >= 0; })[0] : null;
+    return !!(sec && ['isci', 'komm', 'karyera', 'tehl'].indexOf(sec.id) >= 0);
+  }
   var lastShown = null;
   function syncDemo(n) {
     if (!n || sess()) { lastShown = n || ''; return; }
     var L = stepList(), k = demoGet(), byKey = L.filter(function (x) { return x.key === k; })[0];
     var from = lastShown; lastShown = n;
-    if (byKey && (byKey.n === n || (from && from !== 'Telefon'))) return;
+    if (byKey && byKey.n === n) return;
+    /* ümumi bölmələrin ekranı (məs. Təhlükəsizlik) rolu dəyişmir; peşə ekranı (məs. HR paneli) dəyişir */
+    var D = DBX(), sec = D && D.SECTIONS ? D.SECTIONS.filter(function (x) { return x.screens.indexOf(n) >= 0; })[0] : null;
+    if (byKey && from !== 'Telefon' && sec && ['isci', 'komm', 'karyera', 'tehl'].indexOf(sec.id) >= 0) return;
     var ex = L.filter(function (x) { return x.n === n; })[0];
     if (ex) { demoSet(ex.key); if (DBX() && DBX().setDemoAs) DBX().setDemoAs(ex.r || null); }
   }
@@ -518,31 +511,34 @@
     var L = stepList(), cur = curStep(L), i = cur ? L.indexOf(cur) : -1, ph = isPhoneDevice();
     var open = function (x) {
       demoSet(x.key);
-      if (DBX() && DBX().setDemoAs) DBX().setDemoAs(x.r || null);
+      var D = DBX(), ro = rolePersona(x);
+      if (D && D.setDemoAs) D.setDemoAs(x.r || null);
+      if (D && D.setBoardDir && ro && ro.fam === 0) D.setBoardDir(ro.dir || 'all');
       self.setState({ open: false });
       if (x.n === current()) show(); else go(x.n);
     };
     var prev = L[(i <= 0 ? L.length : i) - 1], next = L[(i + 1) % L.length];
-    var who = cur ? cur.t : 'Rollar və ssenarilər';
+    var who = cur ? cur.t + (cur.r ? ' · ' + cur.name : '') : 'Rollar və ssenarilər';
     var ICO = h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
       h('circle', { cx: 9, cy: 8, r: 3.2 }), h('path', { d: 'M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5' }), h('circle', { cx: 17, cy: 9, r: 2.4 }), h('path', { d: 'M16.5 14c2.4.2 4 1.7 4.5 4.5' }));
     var pill = ph
-      ? h('button', { type: 'button', class: 'dn-fab', 'aria-label': 'Rollar və ssenarilər', 'aria-expanded': this.state.open ? 'true' : 'false', onClick: function () { self.setState({ open: !self.state.open }); } }, ICO)
+      ? h('button', { type: 'button', class: 'dn-fab', 'aria-label': 'Rollar və ssenarilər', 'aria-expanded': this.state.open ? 'true' : 'false', onClick: function () { self.setState({ open: !self.state.open, q: '' }); } }, ICO)
       : h('div', { class: 'dn-pill' },
           h('button', { type: 'button', class: 'dn-arr', 'aria-label': 'Əvvəlki ssenari: ' + prev.t, onClick: function () { open(prev); } }, '‹'),
-          h('button', { type: 'button', class: 'dn-main', 'aria-expanded': this.state.open ? 'true' : 'false', onClick: function () { self.setState({ open: !self.state.open }); } }, ICO,
+          h('button', { type: 'button', class: 'dn-main', 'aria-expanded': this.state.open ? 'true' : 'false', onClick: function () { self.setState({ open: !self.state.open, q: '' }); } }, ICO,
             h('span', { class: 'dn-lbl' }, h('span', { class: 'dn-k' }, 'Baxırsınız'), h('span', { class: 'dn-who' }, who))),
           h('button', { type: 'button', class: 'dn-arr', 'aria-label': 'Növbəti ssenari: ' + next.t, onClick: function () { open(next); } }, '›'));
     if (!this.state.open) return pill;
-    var groups = [], by = {};
-    L.forEach(function (x) { if (!by[x.g]) { by[x.g] = []; groups.push(x.g); } by[x.g].push(x); });
+    var groups = [], by = {}, q = (this.state.q || '').trim().toLocaleLowerCase('az');
+    var shown = q ? L.filter(function (x) { return (x.t + ' ' + x.name + ' ' + x.title + ' ' + x.d + ' ' + x.g).toLocaleLowerCase('az').indexOf(q) >= 0; }) : L;
+    shown.forEach(function (x) { if (!by[x.g]) { by[x.g] = []; groups.push(x.g); } by[x.g].push(x); });
     var rows = [];
     groups.forEach(function (g) {
       rows.push(h('div', { class: 'dn-g' }, g));
       by[g].forEach(function (x) {
         var on = cur && x.key === cur.key;
         rows.push(h('button', { type: 'button', class: 'dn-r' + (on ? ' on' : ''), 'aria-current': on ? 'true' : null, onClick: function () { open(x); } },
-          h('span', { class: 'dn-t' }, x.t), h('span', { class: 'dn-s' }, x.s)));
+          h('span', { class: 'dn-av' }, x.ini), h('span', { class: 'dn-tx' }, h('span', { class: 'dn-t' }, x.t), h('span', { class: 'dn-nm' }, x.name), h('span', { class: 'dn-s' }, x.d))));
       });
     });
     var ih = L[0];
@@ -555,7 +551,9 @@
             h('button', { type: 'button', onClick: function () { open(prev); } }, '‹ Əvvəlki'),
             h('span', null, i >= 0 ? (i + 1) + ' / ' + L.length : L.length + ' ssenari'),
             h('button', { type: 'button', onClick: function () { open(next); } }, 'Növbəti ›')),
-          h('div', { class: 'dn-list' }, rows),
+          h('input', { class: 'dn-q', type: 'search', placeholder: 'Axtar: sürücü, texnik, Leyla...', 'aria-label': 'Rol axtar', value: this.state.q || '',
+            ref: function (el) { self.qEl = el; }, onInput: function (e) { self.setState({ q: e.currentTarget.value }); } }),
+          h('div', { class: 'dn-list' }, rows.length ? rows : h('div', { class: 'dn-empty' }, 'Belə rol tapılmadı.')),
           h('div', { class: 'dn-foot' }, 'Təqdimat rejimi: bütün rollar açıqdır. Rolla giriş edəndə hər kəs yalnız öz bölmələrini görür. Ad və rəqəmlər nümunədir.'))));
   };
   var dnBox = document.createElement('div'); dnBox.id = 'demonav'; document.body.appendChild(dnBox);
