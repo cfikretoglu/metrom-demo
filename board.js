@@ -443,7 +443,7 @@
     photos: function (id) { return ((F().photos || {})[id] || []).concat(PHOTOS[id] || []); },
     /* ailə 5 · mühəndis */
     stageSet: function (pid, idx, val) { mutate(function (b) { var f = fam(b); f.proj[pid] = f.proj[pid] || {}; f.proj[pid][idx] = Math.max(0, Math.min(100, val)); }); },
-    photoAdd: function (pid, stage, cap) { mutate(function (b) { var f = fam(b); f.photos[pid] = f.photos[pid] || []; f.photos[pid].unshift(['İcrada', today() + '.2026', cap + ' · ' + stage + ' · Nicat Abbasov', 'img/p1-sonra-k.jpg', true]); }); },
+    photoAdd: function (pid, stage, cap) { mutate(function (b) { var f = fam(b); f.photos[pid] = f.photos[pid] || []; f.photos[pid].unshift(['İcrada', today() + '.2026', cap + ' · ' + stage + ' · Nicat Abışov', 'img/p1-sonra-k.jpg', true]); }); },
     stageSend: function (pid, idx) { mutate(function (b) { var f = fam(b); f.sent[pid + ':' + idx] = DB.hhmm(); }); },
     stageSent: function (pid, idx) { return (F().sent || {})[pid + ':' + idx] || null; },
     /* ailə 4 · texnik */
@@ -452,7 +452,7 @@
     woClose: function (id, result, photo) {
       var n = null;
       mutate(function (b) { fam(b).wo.forEach(function (w) { if (w.id === id) { w.status = 'done'; w.result = result; w.photo = !!photo; w.doneAt = today().slice(0, 5) + ', ' + DB.hhmm(); n = w; } }); });
-      if (n && n.notify) DB.notify(n.notify, n.obj + ' təmir olundu', 'Elçin Rzayev (texnik): ' + result, 'Stansiya_Nasazliq.dc.html');
+      if (n && n.notify) DB.notify(n.notify, n.obj + ' təmir olundu', 'Elşən Rüstəmov (texnik): ' + result, 'Stansiya_Nasazliq.dc.html');
     },
     /* İdarə Heyətinin göstəriciləri texnikin bağladığı sifarişi görür */
     metroRepair: function () { var done = F().wo.filter(function (w) { return w.status === 'done' && w.wagon; }).map(function (w) { return w.wagon; });
