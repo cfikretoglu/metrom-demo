@@ -147,7 +147,9 @@ body.is-denied .acard { box-shadow: 0 1px 3px rgba(28,39,64,.1); }
 .dn-lbl { display: flex; flex-direction: column; min-width: 0; }
 .dn-k { font-size: 10px; color: #8FA0C2; }
 .dn-who { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dn-fab { position: fixed; right: 12px; bottom: 84px; z-index: 70; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #FFFFFF; background: #1C2740; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,0,0,.3); cursor: pointer; }
+.dn-fab { position: fixed; right: 0; bottom: 104px; z-index: 70; width: 24px; height: 48px; border-radius: 12px 0 0 12px; border: none; background: #1C2740; color: #FFFFFF; display: flex; align-items: center; justify-content: center; opacity: .82; cursor: pointer; padding: 0; }
+.dn-fab:hover, .dn-fab:focus-visible, .dn-fab[aria-expanded="true"] { opacity: 1; width: 30px; }
+.dn-fab svg { width: 14px; height: 14px; }
 .dn-wrap { position: fixed; inset: 0; z-index: 900; background: rgba(15,24,48,.45); display: flex; justify-content: flex-end; align-items: flex-end; padding: 16px 16px 64px; box-sizing: border-box; font-family: VisbyCF, Inter, system-ui, sans-serif; }
 .dn-panel { width: 400px; max-width: 100%; max-height: calc(100vh - 96px); background: #FFFFFF; color: #1C2740; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.35); display: flex; flex-direction: column; overflow: hidden; }
 .dn-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px 8px; }
@@ -180,8 +182,8 @@ body.is-wide-phone .dn-pill { bottom: 10px; right: 10px; }
 <body>
 <div id="stage"><p id="nojs">Demo yüklənir…</p></div>
 <script src="preact.min.js?v=1e2297e2r1"></script>
-<script src="screens.js?v=1253133ar1"></script>
-<script src="db.js?v=9d5e773cr1"></script>
+<script src="screens.js?v=80cb20f7r1"></script>
+<script src="db.js?v=085c9eb6r1"></script>
 <script src="board.js?v=7bd8f963r1"></script>
 <script src="app.js?v=3d7c86edr1"></script>
 </body>

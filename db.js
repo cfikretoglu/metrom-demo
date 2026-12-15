@@ -106,6 +106,7 @@
     { id: 'tehl', entry: 'Tehlukesizlik', label: 'Təhlükəsizlik bildirişləri', screens: ['Tehlukesizlik'] },
     { id: 'hr', entry: 'Admin_Muracietler', label: 'HR və admin paneli', screens: ['Admin_Muracietler', 'Admin_Forma', 'HR_Vakansiya', 'Admin_Elan', 'Admin_Qaydalar', 'Admin_Moderasiya', 'Admin_Idxal', 'Admin_Emekdaslar'] },
     { id: 'reis', entry: 'Reis_Tesdiq', label: 'Rəis təsdiqləri', screens: ['Reis_Tesdiq'] },
+    { id: 'parkdisp', entry: 'Park_Dispetcer', label: 'Park dispetçeri (ehtiyat və növbə)', screens: ['Park_Dispetcer'] },
     { id: 'surucu', entry: 'Surucu', label: 'Operator kabineti (sürücü, maşinist)', screens: ['Surucu', 'Tibbi_Yoxlama', 'Surucu_Pozuntu', 'Surucu_Maas', 'Surucu_Etiraz', 'Kiosk', 'Surucu_Tehvil', 'Surucu_KPI', 'Surucu_Qrafik', 'Surucu_Dispetcer'] },
     { id: 'isci', entry: 'Ana_Isci', label: 'Əməkdaş kabineti', screens: ['Sexsi', 'Novbe_Tehvil', 'Novbe', 'Giris', 'Ana_Isci', 'Menyu', 'Bildirisler', 'AI_Komekci', 'Isci_Xeberdarliq', 'Profil', 'Ayarlar_Mexfilik',
       'Mez_Qaliq', 'Mez_Sorgu', 'Muraciet_Tarixce', 'Muracietler', 'Arayis', 'KSETEMM',
@@ -145,7 +146,8 @@
       { r: 'reis', d: 'İşçilərin sorğularını təsdiqləyir' },
       { r: 'yeni', d: 'İlk həftə: tanışlıq, təlimlər, bələdçi' } ] },
     { g: '3 · Hərəkətin idarəsi', items: [
-      { r: 'dispetcer', d: 'Təhlükəsizlik bildirişləri, xatırlatma, növbənin təhvili' } ] },
+      { r: 'dispetcer', d: 'Təhlükəsizlik bildirişləri, xatırlatma, növbənin təhvili' },
+      { r: 'parkdisp', d: 'Sürücü işə çıxmayanda ehtiyat təyini, növbə dəyişmə təsdiqi' } ] },
     { g: '4 · Texniki xidmət və təmir', items: [
       { r: 'texnik', d: 'İş sifarişləri: qəbul, foto, bağlama' },
       { r: 'depo', d: 'İdarə Heyətinin tapşırığını alır, hesabat verir' } ] },
@@ -176,6 +178,7 @@
     { fam: 7, lvl: 'mutexessis', ist: 'all', id: 'aparat', tabel: '20188', name: 'Günel Həsənova', title: 'İcraya nəzarət və sənədlərlə iş departamenti', short: 'İcraya nəzarət', home: 'IH_Tapsiriqlar', grants: ['protokol', 'tehl'] },
     { fam: 1, lvl: 'icraci', ist: 'metro', id: 'masinist', tabel: '40733', name: 'Oktay Əsədov', title: 'Maşinist · Qırmızı xətt', short: 'Maşinist', home: 'Surucu', grants: ['surucu', 'tehl'], op: 'metro' },
     { fam: 3, lvl: 'icraci', ist: 'metro', id: 'dispetcer', tabel: '50120', name: 'Rəşad Qafarov', title: 'Növbə dispetçeri · Mərkəzi dispetçer məntəqəsi', short: 'Dispetçer', home: 'Tehlukesizlik', grants: ['tehl'] },
+    { fam: 3, lvl: 'icraci', ist: 'bus', id: 'parkdisp', tabel: '50318', name: 'Pərviz Hacıyev', title: 'Növbə dispetçeri · Park №3 · BakuBus', short: 'Park dispetçeri', home: 'Park_Dispetcer', grants: ['parkdisp', 'tehl'] },
     { fam: 4, lvl: 'rehber', ist: 'bus', id: 'depo', tabel: '60412', name: 'Tofiq Mədətli', title: 'Park №4 direktoru · BakuBus', short: 'Depo direktoru', home: 'Tapsiriqlarim', grants: ['tapsiriq', 'tehl'], exec: 'park4' },
     { fam: 7, lvl: 'mutexessis', ist: 'all', id: 'hr', tabel: '20515', name: 'Aytən Qasımlı', title: 'HR mütəxəssisi', short: 'HR', home: 'Admin_Muracietler', grants: ['hr', 'tehl'] },
     { fam: 2, lvl: 'rehber', ist: 'metro', id: 'reis', tabel: '30120', name: 'Səbinə Kazımova', title: 'Bölmə rəisi · "Nizami" stansiyası', short: 'Bölmə rəisi', home: 'Reis_Tesdiq', grants: ['reis', 'tehl'] },
