@@ -618,5 +618,7 @@
   function renderDemo() { render(null, dnBox); render(h(DemoNav), dnBox); }
   var gsBox = document.createElement('div'); gsBox.id = 'gsearch'; document.body.appendChild(gsBox);
   render(h(GSearch), gsBox);
+  /* bələdçi (tour.js) üçün: ekrana keçid və "kimin gözü ilə" */
+  window.MetroApp = { go: go, show: show, current: current, isPhone: isPhoneDevice, demoSet: demoSet, sess: sess };
   show();
 })();

@@ -140,7 +140,7 @@
       { r: 'muavin', d: 'Kurator: yerüstü nəqliyyat. Öz istiqamətinin tapşırıq və təsdiqləri' },
       { k: 'tv', t: 'Əməliyyat mərkəzi', name: 'TV ekranı', n: 'Emeliyyat_Merkezi', desk: true, d: 'Metro, BakuBus, Bakı Taksi canlı lövhədə' } ] },
     { g: '1 · Nəqliyyat operatorları', items: [
-      { r: 'surucu', t: 'Avtobus sürücüsü', d: 'Bugünkü növbə, avtobusun təhvili, KPI, izahlı maaş və cərimə' },
+      { r: 'surucu', t: 'Avtobus sürücüsü', d: 'Bugünkü növbə, avtobusun təhvili, dispetçer, KPI' },
       { r: 'masinist', d: 'Qatarın təhvili, KPI, operator kabineti' } ] },
     { g: '2 · Sərnişin xidməti', items: [
       { r: 'isci', t: 'Stansiya növbətçisi', d: 'Növbə jurnalı, brifinq, nasazlıq; məzuniyyət, maaş, chat' },
