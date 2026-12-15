@@ -1,4 +1,4 @@
-/* MetroM bələdçisi (15.12.2026): CEO linki tək açır, bələdçi 5 qısa hekayə ilə aparır.
+/* MetroM bələdçisi (15.12.2026): CEO linki tək açır, bələdçi 6 qısa hekayə ilə aparır.
    Link: .../metrom-demo/?beledci  (adi link dəyişmir, bələdçi orada görünmür)
    Quruluş: giriş ekranı → hər hekayədən əvvəl giriş kartı (kimin gözü ilə, nə görəcəksiniz, nə dəyişir) →
    addımlar (başlıq + izah, işıqlanan yer, kartda rol nişanı) → rol dəyişəndə keçid kartı → son ekran.
@@ -505,9 +505,9 @@
     }).join('');
     inn.innerHTML = '<div class="tr-logo" aria-hidden="true">M</div>' +
       '<div><h1>MetroM</h1><div class="sub">Bakı Metropoliteni üçün daxili rəqəmsal platforma · vizyon demosu</div></div>' +
-      '<div>Bu bələdçi platformanı 5 qısa hekayə ilə göstərir: İdarə Heyətinin ekranından sürücünün telefonuna qədər.</div>' +
-      '<div class="tr-how"><b style="font-weight:600">Necə işləyir</b><span>Hər hekayədən əvvəl kimin ekranına baxdığınız yazılır. Ekranda lazım olan yer işıqlanır, izah yanındakı kartdadır.</span><span>Bəzi addımlarda düyməni özünüz seçirsiniz və nəticəni başqa rolun ekranında görürsünüz.</span></div>' +
-      '<div class="sub">Təxminən 12 dəqiqə · istənilən an dayandırıb sərbəst baxa bilərsiniz</div>' +
+      '<div>Bu bələdçi platformanı ' + CH.length + ' qısa hekayə ilə göstərir: əvvəl sizin paneliniz, sonra əməkdaşların ekranları.</div>' +
+      '<div class="tr-how"><b style="font-weight:600">Necə işləyir</b><span>Yuxarıdakı zolaq həmişə kimin ekranında olduğunuzu göstərir: göy zolaq sizin paneliniz, yaşıl zolaq və çərçivə əməkdaşın ekranıdır.</span><span>Ekranda lazım olan yer işıqlanır, izah yanındakı kartdadır.</span><span>Bəzi addımlarda düyməni özünüz seçirsiniz və nəticəni başqa rolun ekranında görürsünüz.</span></div>' +
+      '<div class="sub">Təxminən ' + CH.reduce(function (a, c) { return a + c.min; }, 0) + ' dəqiqə · istənilən an dayandırıb sərbəst baxa bilərsiniz</div>' +
       '<div class="tr-list">' + items + '</div>' +
       (cont ? '<button type="button" class="tr-go" data-a="cont">Davam et · hekayə ' + (S[st.i].c + 1) + ' ›</button><button type="button" class="tr-go2" data-a="go">Yenidən başla</button>'
         : '<button type="button" class="tr-go" data-a="go">Bələdçi ilə başla ›</button>') +
