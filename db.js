@@ -106,6 +106,7 @@
     { id: 'tehl', entry: 'Tehlukesizlik', label: 'Təhlükəsizlik bildirişləri', screens: ['Tehlukesizlik'] },
     { id: 'hr', entry: 'Admin_Muracietler', label: 'HR və admin paneli', screens: ['Admin_Muracietler', 'Admin_Forma', 'HR_Vakansiya', 'Admin_Elan', 'Admin_Qaydalar', 'Admin_Moderasiya', 'Admin_Idxal', 'Admin_Emekdaslar'] },
     { id: 'reis', entry: 'Reis_Tesdiq', label: 'Rəis təsdiqləri', screens: ['Reis_Tesdiq'] },
+    { id: 'disp', entry: 'Dispetcer', label: 'Dispetçer (bildirişlər və növbə)', screens: ['Dispetcer'] },
     { id: 'parkdisp', entry: 'Park_Dispetcer', label: 'Park dispetçeri (ehtiyat və növbə)', screens: ['Park_Dispetcer'] },
     { id: 'surucu', entry: 'Surucu', label: 'Operator kabineti (sürücü, maşinist)', screens: ['Surucu', 'Tibbi_Yoxlama', 'Surucu_Pozuntu', 'Surucu_Maas', 'Surucu_Etiraz', 'Kiosk', 'Surucu_Tehvil', 'Surucu_KPI', 'Surucu_Qrafik', 'Surucu_Dispetcer'] },
     { id: 'isci', entry: 'Ana_Isci', label: 'Əməkdaş kabineti', screens: ['Sexsi', 'Novbe_Tehvil', 'Novbe', 'Giris', 'Ana_Isci', 'Menyu', 'Bildirisler', 'AI_Komekci', 'Isci_Xeberdarliq', 'Profil', 'Ayarlar_Mexfilik',
@@ -177,12 +178,12 @@
     { fam: 0, lvl: 'ih', ist: 'bus', id: 'muavin', tabel: '100002', name: '[Ad Soyad]', title: 'Sədr müavini · yerüstü nəqliyyat', short: 'Sədr müavini', home: 'Main', homePhone: 'IH_Telefon', grants: ['ih', 'protokol', 'tapsiriq', 'tehl'], curator: 'Yerüstü nəqliyyat (BakuBus, Bakı Taksi)', dir: 'bus' },
     { fam: 7, lvl: 'mutexessis', ist: 'all', id: 'aparat', tabel: '20188', name: 'Günel Həsənova', title: 'İcraya nəzarət və sənədlərlə iş departamenti', short: 'İcraya nəzarət', home: 'IH_Tapsiriqlar', grants: ['protokol', 'tehl'] },
     { fam: 1, lvl: 'icraci', ist: 'metro', id: 'masinist', tabel: '40733', name: 'Oktay Əsədov', title: 'Maşinist · Qırmızı xətt', short: 'Maşinist', home: 'Surucu', grants: ['surucu', 'tehl'], op: 'metro' },
-    { fam: 3, lvl: 'icraci', ist: 'metro', id: 'dispetcer', tabel: '50120', name: 'Rəşad Qafarov', title: 'Növbə dispetçeri · Mərkəzi dispetçer məntəqəsi', short: 'Dispetçer', home: 'Tehlukesizlik', grants: ['tehl'] },
+    { fam: 3, lvl: 'icraci', ist: 'metro', id: 'dispetcer', tabel: '50120', name: 'Rəşad Qafarov', title: 'Növbə dispetçeri · Mərkəzi dispetçer məntəqəsi', short: 'Dispetçer', home: 'Dispetcer', grants: ['disp', 'tehl'] },
     { fam: 3, lvl: 'icraci', ist: 'bus', id: 'parkdisp', tabel: '50318', name: 'Pərviz Hacıyev', title: 'Növbə dispetçeri · Park №3 · BakuBus', short: 'Park dispetçeri', home: 'Park_Dispetcer', grants: ['parkdisp', 'tehl'] },
     { fam: 4, lvl: 'rehber', ist: 'bus', id: 'depo', tabel: '60412', name: 'Tofiq Mədətli', title: 'Park №4 direktoru · BakuBus', short: 'Depo direktoru', home: 'Tapsiriqlarim', grants: ['tapsiriq', 'tehl'], exec: 'park4' },
     { fam: 7, lvl: 'mutexessis', ist: 'all', id: 'hr', tabel: '20515', name: 'Aytən Qasımlı', title: 'HR mütəxəssisi', short: 'HR', home: 'Admin_Muracietler', grants: ['hr', 'tehl'] },
     { fam: 2, lvl: 'rehber', ist: 'metro', id: 'reis', tabel: '30120', name: 'Səbinə Kazımova', title: 'Bölmə rəisi · "Nizami" stansiyası', short: 'Bölmə rəisi', home: 'Reis_Tesdiq', grants: ['reis', 'tehl'] },
-    { fam: 2, lvl: 'icraci', ist: 'metro', id: 'isci', tabel: '30418', name: 'Leyla Hüseynova', title: 'Stansiya növbətçisi', short: 'Əməkdaş', home: 'Ana_Isci', grants: ['isci', 'stansiya', 'komm', 'karyera', 'tehl'] },
+    { fam: 2, lvl: 'icraci', ist: 'metro', id: 'isci', tabel: '30418', name: 'Leyla Hüseynova', title: 'Stansiya növbətçisi · "Nizami"', short: 'Əməkdaş', home: 'Ana_Isci', grants: ['isci', 'stansiya', 'komm', 'karyera', 'tehl'] },
     { fam: 1, lvl: 'icraci', ist: 'bus', id: 'surucu', tabel: '50273', name: 'Elvin Qasımov', title: 'Avtobus sürücüsü · Park №3', short: 'Sürücü', home: 'Surucu', grants: ['surucu', 'tehl'] },
     { fam: 2, lvl: 'icraci', ist: 'metro', id: 'yeni', tabel: '30577', name: 'Kazım Vahidov', title: 'Yeni işçi · ilk həftə', short: 'Yeni işçi', home: 'Onboarding', grants: ['yeni', 'komm', 'tehl'] },
     { fam: 4, lvl: 'icraci', ist: 'metro', id: 'texnik', tabel: '60188', name: 'Elşən Rüstəmov', title: 'Elektromexanik · Bakmil deposu', short: 'Texnik', home: 'Texnik', grants: ['texnik', 'komm', 'tehl'] },
@@ -196,15 +197,15 @@
     swap: 'M4 9h13l-3-3M20 15H7l3 3', bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0', news: 'M5 4h14v16H5zM8 9h8M8 13h8M8 17h5',
     chat: 'M4 5h16v11H8l-4 4z', me: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c1-4 4-6 8-6s7 2 8 6' };
   var NAV = {
-    isci: { home: 'Ana_Isci', t2: ['Stansiya_Jurnal', 'Jurnal', 'book'], plus: ['Stansiya_Nasazliq', 'Nasazlıq'] },
-    surucu: { home: 'Surucu', t2: ['Surucu_Qrafik', 'Qrafik', 'cal'], plus: ['Surucu_Dispetcer', 'Bildir'] },
-    masinist: { home: 'Surucu', t2: ['Surucu_Qrafik', 'Qrafik', 'cal'], plus: ['Surucu_Dispetcer', 'Bildir'] },
-    dispetcer: { home: 'Tehlukesizlik', t2: ['Novbe_Tehvil', 'Növbə', 'swap'], plus: ['Tehlukesizlik', 'Bildiriş', 'tl-new'] },
-    parkdisp: { home: 'Park_Dispetcer', t2: ['Tehlukesizlik', 'Bildirişlər', 'bell'], plus: ['Tehlukesizlik', 'Bildiriş', 'tl-new'] },
-    reis: { home: 'Reis_Tesdiq', t2: ['Novbe', 'Qrafik', 'cal'], plus: ['Sosial_Yeni', 'Elan'] },
-    texnik: { home: 'Texnik', t2: ['Novbe_Tehvil', 'Növbə', 'swap'], plus: ['Stansiya_Nasazliq', 'Nasazlıq'] },
-    muhendis: { home: 'Muhendis', t2: ['Tehlukesizlik', 'Bildirişlər', 'bell'], plus: ['Muhendis', 'Foto', 'mh-shoot'] },
-    muhafize: { home: 'Muhafize', t2: ['Novbe_Tehvil', 'Növbə', 'swap'], plus: ['Muhafize', 'Hadisə', 'mf-form'] }
+    isci: { home: 'Ana_Isci', shift: 'Gündüz növbəsi 08:00–20:00 · "Nizami"', t2: ['Stansiya_Jurnal', 'Jurnal', 'book'], plus: ['Stansiya_Nasazliq', 'Nasazlıq'] },
+    surucu: { home: 'Surucu', shift: 'Səhər növbəsi 06:30–15:00 · Marşrut 65', t2: ['Surucu_Qrafik', 'Qrafik', 'cal'], plus: ['Surucu_Dispetcer', 'Bildir'] },
+    masinist: { home: 'Surucu', shift: 'Səhər növbəsi 06:10–14:30 · Qırmızı xətt', t2: ['Surucu_Qrafik', 'Qrafik', 'cal'], plus: ['Surucu_Dispetcer', 'Bildir'] },
+    dispetcer: { home: 'Dispetcer', shift: 'Gündüz növbəsi 08:00–20:00 · Mərkəzi məntəqə', t2: ['Novbe_Tehvil', 'Növbə', 'swap'], plus: ['Tehlukesizlik', 'Bildiriş', 'tl-new'] },
+    parkdisp: { home: 'Park_Dispetcer', shift: 'Səhər növbəsi 06:30–15:00 · Park №3', t2: ['Tehlukesizlik', 'Bildirişlər', 'bell'], plus: ['Tehlukesizlik', 'Bildiriş', 'tl-new'] },
+    reis: { home: 'Reis_Tesdiq', shift: 'İş günü 09:00–18:00 · "Nizami" stansiyası', t2: ['Novbe', 'Qrafik', 'cal'], plus: ['Sosial_Yeni', 'Elan'] },
+    texnik: { home: 'Texnik', shift: 'Gündüz növbəsi 08:00–20:00 · Bakmil deposu', t2: ['Novbe_Tehvil', 'Növbə', 'swap'], plus: ['Stansiya_Nasazliq', 'Nasazlıq'] },
+    muhendis: { home: 'Muhendis', shift: 'İş günü 09:00–18:00 · Depo tikintisi', t2: ['Tehlukesizlik', 'Bildirişlər', 'bell'], plus: ['Muhendis', 'Foto', 'mh-shoot'] },
+    muhafize: { home: 'Muhafize', shift: 'Patrul 08:00–20:00 · "28 May" stansiyası', t2: ['Novbe_Tehvil', 'Növbə', 'swap'], plus: ['Muhafize', 'Hadisə', 'mf-form'] }
   };
   var NAV_DEF = { t2: ['Xeberler', 'Xəbərlər', 'news'], plus: ['Muracietler', 'Müraciət'] };
   var PASS = '1234';

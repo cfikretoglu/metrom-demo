@@ -143,7 +143,11 @@
     var p = prep(this.props.name), vals;
     try { vals = this.logic.renderVals() || {}; }
     catch (e) { console.error(this.props.name, e); vals = {}; }
-    if (p.data.body.indexOf('rnavL') >= 0) vals = Object.assign({}, vals, navVals(this.props.name));
+    if (p.data.body.indexOf('rnavL') >= 0 || p.data.body.indexOf('uHello') >= 0) {
+      var bellOwn = vals.bell;
+      vals = Object.assign({}, vals, navVals(this.props.name));
+      if (bellOwn != null && vals.uHello) { vals.uBell = String(bellOwn); vals.uBellAria = 'Bildirişlər, ' + bellOwn + ' oxunmamış'; }
+    }
     return toV(p.root, [vals], true, p.data);
   };
 
@@ -174,12 +178,13 @@
   /* ---------- alt menyu: rola görə (db.js → NAV) ---------- */
   function navRole(name) {
     var D = DBX(); if (!D || !D.ROLES) return null;
+    var byId = function (id) { return D.ROLES.filter(function (x) { return x.id === id; })[0] || null; };
     var me = sess() || (D.demoAs && D.demoAs()), owner = null;
     for (var k in D.NAV) if (D.NAV[k].home === name && !owner) owner = k;
     if (owner === 'surucu' && me && me.id === 'masinist') owner = 'masinist';
-    if (me && owner && owner !== me.id && name !== 'Tehlukesizlik' && !(D.NAV[me.id] && D.NAV[me.id].home === name)) return D.roleById ? D.roleById(owner) : null;
+    if (me && owner && owner !== me.id && name !== 'Tehlukesizlik' && !(D.NAV[me.id] && D.NAV[me.id].home === name)) return byId(owner);
     if (me) return me;
-    return D.roleById ? D.roleById(owner || 'isci') : null;
+    return byId(owner || 'isci');
   }
   function runNavAct(base) {
     var a = ''; try { a = sessionStorage.getItem('navAct') || ''; } catch (e) {}
@@ -202,11 +207,19 @@
       return { href: n + '.dc.html', label: label, d: IC[ic], c: c, cur: on ? 'page' : 'false',
         style: 'display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:' + (on ? '600' : '500') + ';color:' + c + ';min-width:56px;text-decoration:none' };
     }
-    var p = cfg.plus;
+    var p = cfg.plus, hr = new Date().getHours();
+    var hello = hr < 12 ? 'Sabahınız xeyir' : hr < 18 ? 'Günortanız xeyir' : 'Axşamınız xeyir';
+    var act = D.alerts ? D.alerts().filter(function (a) { return a.status !== 'done' && (r.ist === 'all' || !a.dir || a.dir === r.ist); }).length : 0;
+    var bell = act + (D.unread ? (D.unread(r.id === 'isci' ? 'leyla' : r.id) || 0) : 0);
     return {
       rnavL: [it(home, 'Əsas', 'home'), it(cfg.t2[0], cfg.t2[1], cfg.t2[2])],
-      rnavR: [it('Chat_Siyahi', 'Mesajlar', 'chat', cfg === D.NAV_DEF ? ['Chat_Yazisma'] : ['Xeberler', 'Chat_Yazisma']), it('Sexsi', 'Mən', 'me')],
+      rnavR: [it('Chat_Siyahi', 'Mesajlar', 'chat', cfg === D.NAV_DEF ? ['Chat_Yazisma'] : ['Xeberler', 'Chat_Yazisma']), it('Sexsi', 'Profil', 'me', ['Profil', 'Ayarlar_Mexfilik'])],
       rnavNotHome: name !== home,
+      uIni: r.name.charAt(0) === '[' ? 'İH' : r.name.split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2),
+      uHello: hello + (r.name.charAt(0) === '[' ? '' : ', ' + r.name.split(' ')[0]),
+      uSub: r.fam === 0 ? r.title + ' · Cümə, 11 dekabr' : r.title + ' · tabel ' + r.tabel,
+      uShift: cfg.shift || '', uBell: bell ? String(bell) : '', uBellAria: 'Bildirişlər' + (bell ? ', ' + bell + ' oxunmamış' : ''),
+      uBellHref: (r.fam === 0 ? 'IH_TelTehlukesizlik' : 'Bildirisler') + '.dc.html',
       rnavPlusLbl: p[1], rnavPlusAria: 'Yeni: ' + p[1].toLowerCase(),
       rnavPlus: function () {
         try { if (p[2]) sessionStorage.setItem('navAct', p[2]); } catch (e) {}
