@@ -14,8 +14,8 @@
   var KEY = 'metrom-tour-v4';  /* hekayələr dəyişəndə versiya artır: köhnə vəziyyət yeni addımlara düşməsin */
   try { localStorage.removeItem('metrom-tour'); } catch (e) {}
   var CH = [
-    { t: 'Şirkət bir baxışda', as: 'ih', min: 3, d: 'İstiqamətlər, göstəricilər, maliyyə, layihələr, diqqət tələb edənlər',
-      see: 'Sizin paneliniz: bütün istiqamətlər, əsas göstəricilər, maliyyə sağlamlığı, layihələr və diqqət tələb edən məsələlər bir yerdə.',
+    { t: 'Şirkət bir baxışda', as: 'ih', min: 4, d: 'İstiqamətlər, göstəricilər, maliyyə, layihələr, TV rejimi, diqqət tələb edənlər',
+      see: 'Sizin paneliniz: bütün istiqamətlər, əsas göstəricilər, maliyyə sağlamlığı, layihələr, böyük ekran üçün TV rejimi və diqqət tələb edən məsələlər.',
       val: 'Şirkətin vəziyyəti hər səhər bir ekranda.' },
     { t: 'Qərardan icraya', as: 'ih', min: 3, d: 'Siqnal → tapşırıq → icra → siqnal yaşıl',
       see: 'Göstərici normadan çıxanda nə edilir: siqnaldan tapşırıq verilir, icraçı telefonda fotolu hesabat göndərir, siz qəbul edirsiniz və siqnal yaşıla dönür.',
@@ -53,6 +53,14 @@
       x: 'Pul, mənfəət, borclar, investisiya və büdcə, hər biri qrafiklə. Pul ehtiyatının neçə günə çatdığı da hesablanır.' },
     { c: 0, as: 'ih', s: 'IH_Layiheler', m: 'IH_TelLayiheler', top: 1, t: 'Layihələr',
       x: 'Bütün layihələr bir siyahıda. İcra faizi mərhələlərdən hesablanır, geridə qalanlar görünür.' },
+    { c: 0, as: 'ih', s: 'Main', el: { q: 'a, button', txt: 'TV rejimi' }, dOnly: 1, act: 'click', t: 'TV rejimi',
+      x: 'Eyni göstəricilər böyük ekranda: İdarə Heyətinin otağı və ya dispetçer zalı üçün.', h: '"TV rejimi" düyməsini basın' },
+    { c: 0, as: 'ih', s: 'Emeliyyat_Merkezi', m: 'Emeliyyat_Merkezi', top: 1, t: 'Əməliyyat mərkəzi',
+      x: 'Böyük divar ekranı üçün: üç istiqamət bir yerdə, rəqəmlər canlı yenilənir. "Növbə ilə göstər" seçiləndə istiqamətlər özü növbə ilə dəyişir.' },
+    { c: 0, as: 'ih', s: 'Emeliyyat_Merkezi', m: 'Emeliyyat_Merkezi', el: { q: 'button', txt: 'Metro' }, act: 'click', t: 'İstiqamət seçin',
+      x: 'Metro seçiləndə ekranda xətlərin sxemi və qatarlar görünür.', h: '"Metro" düyməsini basın' },
+    { c: 0, as: 'ih', s: 'Emeliyyat_Merkezi', m: 'Emeliyyat_Merkezi', el: { q: 'button', txt: 'Məlumat haradan gəlir?' }, t: 'Məlumat haradan gəlir?',
+      x: 'Bu düymə hər göstəricinin hansı sistemdən gəldiyini göstərir. Sistemlər qoşulana qədər rəqəmlər nümunədir.' },
     { c: 0, as: 'ih', s: 'Main', m: 'IH_Telefon', el: { q: '*', txt: 'Diqqət tələb edir', to: 'Depo tikintisi' }, me: { q: '*', txt: 'Marşrut 12: plan', to: 'Tapşırıq ver' }, t: 'Diqqət tələb edir',
       x: 'Sistem yüzlərlə göstəricini izləyir və yalnız normadan kənara çıxanları göstərir: səbəbi və kuratoru ilə. Növbəti hekayədə bunlardan biri ilə işləyəcəyik.' },
     { c: 0, as: 'ih', s: 'Main', m: 'IH_Telefon', el: { q: '*', txt: 'Sizdən gözlənilir', to: 'Protokol' }, me: { q: 'a, button', txt: 'Təsdiq gözləyir' }, t: 'Sizdən gözlənilir',
@@ -238,7 +246,8 @@
     return { ini: ini, label: label, name: named ? r.name : '', own: key === 'ih' };
   }
   function device() {
-    var c = document.body.classList;
+    var c = document.body.classList, sc = A() && A().current ? A().current() : '';
+    if (sc === 'Emeliyyat_Merkezi') return 'TV ekranı';
     return (c.contains('is-wide') || c.contains('is-wide-phone')) ? 'kompüter ekranı' : 'telefon';
   }
 
@@ -322,7 +331,7 @@
     var c = CH[k], w = who(c.as);
     var m = E('div', 'tr-modal'), card = E('div', 'tr-mcard');
     card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Hekayə ' + (k + 1));
-    var n = S.filter(function (x) { return x.c === k; }).length;
+    var n = S.filter(function (x) { return x.c === k && !skip(x); }).length;
     card.innerHTML = '<div class="kk">Hekayə ' + (k + 1) + ' / ' + CH.length + ' · təxminən ' + c.min + ' dəqiqə · ' + n + ' addım</div>' +
       '<h2>' + esc(c.t) + '</h2>' +
       '<div class="box"><div class="lbl">Kimin gözü ilə</div><div style="display:flex;gap:10px;align-items:center"><span class="tr-av' + (w.own ? '' : ' oth') + '">' + esc(w.ini) + '</span><span class="tr-who"><b>' + (w.own ? 'Siz · ' + esc(w.label) : esc(w.label)) + '</b><span>' + (w.own ? 'sizin paneliniz · ' : esc(w.name ? w.name + ' · ' : '') + 'əməkdaşın ekranı · ') + esc(device()) + '</span></span></div></div>' +
@@ -374,6 +383,7 @@
   /* növbəti addıma keç (naviqasiya, lazım olsa rol keçid kartı) */
   function enter(i) {
     if (pill) { pill.remove(); pill = null; }
+    while (i < S.length && skip(S[i])) i++;
     if (i >= S.length) { markDone(S[S.length - 1].c); finale(); return; }
     var s = S[i], prev = S[cur];
     if (prev && i > cur && s.c !== prev.c) { markDone(prev.c); startChapter(s.c); return; }
@@ -391,7 +401,7 @@
     if (cur <= 0) return;
     var s = S[cur];
     if (cur === FIRST[s.c]) { intro(s.c); return; }
-    cur = cur - 1; st.i = cur; save(st);
+    cur = cur - 1; while (cur > 0 && skip(S[cur])) cur--; st.i = cur; save(st);
     var p = S[cur]; setPersona(p.as); lastAs = p.as;
     goScreen(p, true);
     show(cur);
@@ -415,6 +425,7 @@
       }
     }, 200);
   }
+  function skip(x) { return !!(x && x.dOnly && phone()); }  /* yalnız kompüterdə olan addım */
   function next() { if (cur < S.length - 1) enter(cur + 1); else { markDone(S[cur].c); finale(); } }
   function draw() {
     var s = S[cur]; if (!s) return;
@@ -423,7 +434,7 @@
     var sp = elOf(s), spot = !!(sp && (target || wideP));
     var dims = spot ? [0, 1, 2, 3].map(function () { var d = E('div', 'tr-dim' + (s.act ? '' : ' pass')); layer.appendChild(d); return d; }) : [];
     var ring = spot ? E('div', 'tr-ring') : null; if (ring) layer.appendChild(ring);
-    var inCh = S.filter(function (x) { return x.c === s.c; }), pos = inCh.indexOf(s) + 1;
+    var inCh = S.filter(function (x) { return x.c === s.c && !skip(x); }), pos = inCh.indexOf(s) + 1;
     var done = s.act && !target, w = who(s.as);
     var bars = inCh.map(function (x, k) { return '<i class="' + (k < pos ? 'on' : '') + '"></i>'; }).join('');
     var card = E('div', 'tr-card');
