@@ -347,7 +347,7 @@
   }
   function setBody(c) { document.body.className = c + (sess() ? ' has-sess' : ''); }
   function layout(name) {
-    var vw = document.documentElement.clientWidth, vh = window.innerHeight - (sess() ? 44 : 0);
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight - (sess() ? 44 : 0) - (document.documentElement.classList.contains('tour-lens') ? 44 : 0);  /* bələdçinin yuxarı zolağı */
     var box = document.getElementById('box');
     if (!box) return;
     if (!name) { box.style.cssText = ''; setBody('is-landing'); return; }
