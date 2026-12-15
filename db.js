@@ -189,6 +189,24 @@
     { fam: 5, lvl: 'mutexessis', ist: 'metro', id: 'muhendis', tabel: '70214', name: 'Nicat Abışov', title: 'Layihə mühəndisi · Strateji inkişaf departamenti', short: 'Layihə mühəndisi', home: 'Muhendis', grants: ['muhendis', 'komm', 'tehl'] },
     { fam: 6, lvl: 'icraci', ist: 'metro', id: 'muhafize', tabel: '80331', name: 'Nihad Kərimli', title: 'Mühafizə əməkdaşı · "28 May" stansiyası', short: 'Mühafizə', home: 'Muhafize', grants: ['muhafize', 'komm', 'tehl'] }
   ];
+  /* Alt menyu rola görə (15.12.2026): 5 yer, skelet eyni, məzmun peşəyə görə.
+     Əsas (peşənin ana ekranı) · peşənin ikinci işi · "+" ən çox edilən əməl · Mesajlar · Mən (şəxsi kabinet).
+     plus[2]: hədəf ekranda düymə id-si (basılır) və ya blok id-si (ora sürüşür). Cədvəldə olmayan rol: Xəbərlər və "+ Müraciət". */
+  var NAV_IC = { home: 'M3 11l9-7 9 7v9h-6v-6H9v6H3z', book: 'M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-4a3 3 0 0 0-3 3', cal: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
+    swap: 'M4 9h13l-3-3M20 15H7l3 3', bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0', news: 'M5 4h14v16H5zM8 9h8M8 13h8M8 17h5',
+    chat: 'M4 5h16v11H8l-4 4z', me: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c1-4 4-6 8-6s7 2 8 6' };
+  var NAV = {
+    isci: { home: 'Ana_Isci', t2: ['Stansiya_Jurnal', 'Jurnal', 'book'], plus: ['Stansiya_Nasazliq', 'Nasazlıq'] },
+    surucu: { home: 'Surucu', t2: ['Surucu_Qrafik', 'Qrafik', 'cal'], plus: ['Surucu_Dispetcer', 'Bildir'] },
+    masinist: { home: 'Surucu', t2: ['Surucu_Qrafik', 'Qrafik', 'cal'], plus: ['Surucu_Dispetcer', 'Bildir'] },
+    dispetcer: { home: 'Tehlukesizlik', t2: ['Novbe_Tehvil', 'Növbə', 'swap'], plus: ['Tehlukesizlik', 'Bildiriş', 'tl-new'] },
+    parkdisp: { home: 'Park_Dispetcer', t2: ['Tehlukesizlik', 'Bildirişlər', 'bell'], plus: ['Tehlukesizlik', 'Bildiriş', 'tl-new'] },
+    reis: { home: 'Reis_Tesdiq', t2: ['Novbe', 'Qrafik', 'cal'], plus: ['Sosial_Yeni', 'Elan'] },
+    texnik: { home: 'Texnik', t2: ['Novbe_Tehvil', 'Növbə', 'swap'], plus: ['Stansiya_Nasazliq', 'Nasazlıq'] },
+    muhendis: { home: 'Muhendis', t2: ['Tehlukesizlik', 'Bildirişlər', 'bell'], plus: ['Muhendis', 'Foto', 'mh-shoot'] },
+    muhafize: { home: 'Muhafize', t2: ['Novbe_Tehvil', 'Növbə', 'swap'], plus: ['Muhafize', 'Hadisə', 'mf-form'] }
+  };
+  var NAV_DEF = { t2: ['Xeberler', 'Xəbərlər', 'news'], plus: ['Muracietler', 'Müraciət'] };
   var PASS = '1234';
   var LOCKED = { hr: { hr: 1 } }; /* HR öz panelini özündən bağlaya bilməz */
   /* Ümumi funksiyalar hamı üçündür (14.12.2026): məzuniyyət, maaş, müraciət, xəbərlər, chat, karyera, təhlükəsizlik.
@@ -270,7 +288,7 @@
     hhmm: hhmm,
 
     /* rollar */
-    ROLES: ROLES, SECTIONS: SECTIONS, PASS: PASS, FAMILIES: FAMILIES, LEVELS: LEVELS, CATALOG: CATALOG, catalog: catalog,
+    ROLES: ROLES, SECTIONS: SECTIONS, PASS: PASS, FAMILIES: FAMILIES, LEVELS: LEVELS, CATALOG: CATALOG, catalog: catalog, NAV: NAV, NAV_DEF: NAV_DEF, NAV_IC: NAV_IC,
     role: roleById, sectionOf: sectionOf, matrix: matrix,
     isLocked: function (roleId, secId) { return !!(LOCKED[roleId] && LOCKED[roleId][secId]); },
     session: function () { return data.session ? roleById(data.session) : null; },

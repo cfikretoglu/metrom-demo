@@ -132,8 +132,8 @@
     this.logic.__rerender = function () { self.forceUpdate(); };
     this.unsub = window.MetroDB ? window.MetroDB.on(function () { self.forceUpdate(); }) : null;
   };
-  Screen.prototype.componentDidMount = function () { markLinks(this.base); if (this.logic.componentDidMount) this.logic.componentDidMount(); };
-  Screen.prototype.componentDidUpdate = function () { markLinks(this.base); };
+  Screen.prototype.componentDidMount = function () { markLinks(this.base); if (this.logic.componentDidMount) this.logic.componentDidMount(); runNavAct(this.base); };
+  Screen.prototype.componentDidUpdate = function () { markLinks(this.base); runNavAct(this.base); };
   Screen.prototype.componentWillUnmount = function () {
     if (this.unsub) this.unsub();
     this.logic.__rerender = null;
@@ -143,6 +143,7 @@
     var p = prep(this.props.name), vals;
     try { vals = this.logic.renderVals() || {}; }
     catch (e) { console.error(this.props.name, e); vals = {}; }
+    if (p.data.body.indexOf('rnavL') >= 0) vals = Object.assign({}, vals, navVals(this.props.name));
     return toV(p.root, [vals], true, p.data);
   };
 
@@ -170,6 +171,50 @@
   var DBX = function () { return window.MetroDB; };
   function sess() { return DBX() && DBX().session ? DBX().session() : null; }
   function homeOf(r) { return (isPhoneDevice() && r.homePhone) ? r.homePhone : r.home; }
+  /* ---------- alt menyu: rola görə (db.js → NAV) ---------- */
+  function navRole(name) {
+    var D = DBX(); if (!D || !D.ROLES) return null;
+    var me = sess() || (D.demoAs && D.demoAs()), owner = null;
+    for (var k in D.NAV) if (D.NAV[k].home === name && !owner) owner = k;
+    if (owner === 'surucu' && me && me.id === 'masinist') owner = 'masinist';
+    if (me && owner && owner !== me.id && name !== 'Tehlukesizlik' && !(D.NAV[me.id] && D.NAV[me.id].home === name)) return D.roleById ? D.roleById(owner) : null;
+    if (me) return me;
+    return D.roleById ? D.roleById(owner || 'isci') : null;
+  }
+  function runNavAct(base) {
+    var a = ''; try { a = sessionStorage.getItem('navAct') || ''; } catch (e) {}
+    if (!a || !base) return;
+    var el = base.querySelector('#' + a); if (!el) return;
+    try { sessionStorage.removeItem('navAct'); } catch (e) {}
+    setTimeout(function () {
+      el = document.getElementById(a) || el; /* keçiddən sonra ekran yenidən qurula bilər: düymə təzədən tapılır */
+      if (el.tagName === 'BUTTON') { el.click(); return; }
+      el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      var f = el.querySelector('textarea, input'); if (f && f.focus) f.focus({ preventScroll: true });
+    }, 150);
+  }
+  function navVals(name) {
+    var D = DBX(); if (!D || !D.NAV) return {};
+    var r = navRole(name); if (!r) return {};
+    var cfg = D.NAV[r.id] || D.NAV_DEF, home = cfg.home || homeOf(r), IC = D.NAV_IC;
+    function it(n, label, ic, also) {
+      var on = n === name || (also || []).indexOf(name) >= 0, c = on ? '#1C2740' : '#5B6475';
+      return { href: n + '.dc.html', label: label, d: IC[ic], c: c, cur: on ? 'page' : 'false',
+        style: 'display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:' + (on ? '600' : '500') + ';color:' + c + ';min-width:56px;text-decoration:none' };
+    }
+    var p = cfg.plus;
+    return {
+      rnavL: [it(home, 'Əsas', 'home'), it(cfg.t2[0], cfg.t2[1], cfg.t2[2])],
+      rnavR: [it('Chat_Siyahi', 'Mesajlar', 'chat', cfg === D.NAV_DEF ? ['Chat_Yazisma'] : ['Xeberler', 'Chat_Yazisma']), it('Sexsi', 'Mən', 'me')],
+      rnavNotHome: name !== home,
+      rnavPlusLbl: p[1], rnavPlusAria: 'Yeni: ' + p[1].toLowerCase(),
+      rnavPlus: function () {
+        try { if (p[2]) sessionStorage.setItem('navAct', p[2]); } catch (e) {}
+        if (current() === p[0]) { runNavAct(document.body); }
+        else location.hash = p[0];
+      }
+    };
+  }
   function entryOf(sec) { return (isPhoneDevice() && sec.entryPhone) ? sec.entryPhone : sec.entry; }
   function targetOf(href) {
     var m = href && (href.match(/^(?:\.\/|\/)?([A-Za-z0-9_\-]+)\.dc\.html$/) || href.match(/^#([A-Za-z0-9_\-]+)$/));
