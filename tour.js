@@ -11,7 +11,8 @@
    Test: /tmp/tourtest.py phone|desk */
 (function () {
   'use strict';
-  var KEY = 'metrom-tour';
+  var KEY = 'metrom-tour-v4';  /* hekayələr dəyişəndə versiya artır: köhnə vəziyyət yeni addımlara düşməsin */
+  try { localStorage.removeItem('metrom-tour'); } catch (e) {}
   var CH = [
     { t: 'Şirkət bir baxışda', as: 'ih', min: 3, d: 'İstiqamətlər, göstəricilər, maliyyə, layihələr, diqqət tələb edənlər',
       see: 'Sizin paneliniz: bütün istiqamətlər, əsas göstəricilər, maliyyə sağlamlığı, layihələr və diqqət tələb edən məsələlər bir yerdə.',
